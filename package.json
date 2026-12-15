@@ -3,26 +3,34 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && npm run build:api",
     "dev": "node qa/dev.mjs",
-    "test": "node --experimental-strip-types --test qa/domain.mjs"
+    "test": "node --experimental-strip-types --test qa/domain.mjs",
+    "build:api": "tsc -p tsconfig.backend.json && node server/build.mjs",
+    "test:api": "node --experimental-strip-types --test qa/domain-cloud.test.mjs && node --experimental-strip-types qa/cloud.mjs",
+    "preview:api": "node server/preview.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5",
     "@fontsource/noto-naskh-arabic": "^5",
+    "drizzle-orm": "^0.45.1",
     "lucide-react": "^0.550.0",
+    "postgres": "^3.4.11",
     "prettier": "^3.10.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "three": "^0.181.0"
+    "three": "^0.181.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.181",
     "playwright": "^1.56",
     "sharp": "^0.34",
     "typescript": "^5.9",
-    "vite": "^7"
+    "vite": "^7",
+    "esbuild": "0.28.2"
   }
 }

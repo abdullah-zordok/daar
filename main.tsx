@@ -1,4 +1,8 @@
 import { suggest, opposite } from './shift'
+import { mountCloud } from './cloud/client.ts'
+import { snapshot } from './snapshot.ts'
+import { currentSnapshot, replaceLocal } from './store.ts'
+import { migrate } from './domain.ts'
 import { ShiftPanel } from './ShiftPanel'
 import { Dimension, GapGauge } from './GapGauge'
 import { gaps, type Side } from './gaps'
@@ -2253,4 +2257,19 @@ load()
     broken = true
     s = initial()
   })
-  .finally(() => createRoot(document.getElementById('root')!).render(<App />))
+  .finally(() => {
+    createRoot(document.getElementById('root')!).render(<App />)
+    mountCloud({
+      capture: async () => snapshot(migrate((await currentSnapshot()) ?? initial())),
+      restore: async (data: State) => replaceLocal(snapshot(data)),
+      reset: async () => replaceLocal(initial()),
+      summary: (data: any) => {
+        const info=data?.summary
+        if(!info)return ''
+        const total=(info.cartTotal/100).toFixed(2)
+        return s.en
+          ? `${info.orders} orders · Bag SAR ${total} · ${info.unavailable} short lines · ${info.outOfStock} sold out`
+          : `${info.orders} طلب · السلة ${total} ر.س · ${info.unavailable} بنود ناقصة · ${info.outOfStock} مقاسات نافدة`
+      },
+    })
+  })

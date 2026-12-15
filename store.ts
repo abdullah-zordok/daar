@@ -189,3 +189,26 @@ function transact(change: (latest: State) => boolean, adopt = false) {
     }
   })
 }
+
+// Retire the old epoch even when the incoming stock happens to match.
+export async function replaceLocal(state: State) {
+  if (!writable || !valid(state)) throw Error('Invalid DAAR state')
+  const tx = db.transaction('demo', 'readwrite')
+  const store = tx.objectStore('demo')
+  const head = store.get(epochKey)
+  writable = false
+  await new Promise<void>((resolve, reject) => {
+    tx.onabort = () => {
+      writable = true
+      reject(Error('DAAR restore failed'))
+    }
+    tx.oncomplete = () => resolve()
+    head.onsuccess = () => {
+      try {
+        guardStock(store, head.result ?? 'initial', true)
+        store.put(state, 1)
+        tx.commit()
+      } catch { tx.abort() }
+    }
+  })
+}
