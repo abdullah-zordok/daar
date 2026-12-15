@@ -1,0 +1,316 @@
+.delLaunch,
+.delSource,
+.delTop,
+.delLine,
+.delActions,
+.delFilters,
+.delStats h3,
+.delMuted,
+.delActions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.delLaunch,
+.delSource {
+  justify-content: space-between;
+  background: var(--pale);
+  color: var(--green);
+  padding: 8px 12px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.delLaunch {
+  width: 100%;
+  justify-content: flex-start;
+}
+.delLaunch span {
+  margin-inline-start: auto;
+  font-size: 14px;
+}
+.delAlert,
+.delNote {
+  background: #fff2ee;
+  color: #922811;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+dialog.delivery:not([style]) {
+  width: min(950px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 85px 0;
+}
+.delTop,
+.delActions {
+  justify-content: space-between;
+  padding: 14px 22px;
+  background: white;
+  position: sticky;
+  z-index: 2;
+}
+.delTop {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.delTop h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+}
+.delTop button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+.delActions {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+}
+.delActions button {
+  margin: 0;
+}
+.delBody {
+  padding: 20px 22px;
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  align-items: start;
+  gap: 24px;
+}
+.delivery .delStats {
+  background: var(--green);
+  padding: 20px;
+  border-radius: 10px;
+  color: white;
+  position: sticky;
+  top: 102px;
+}
+.delStats h3 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+.delStats progress {
+  width: 100%;
+  accent-color: #88e3c3;
+  height: 12px;
+}
+.delLine {
+  justify-content: space-between;
+}
+.delImpact {
+  border-top: 1px solid #ffffff66;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.delImpact strong {
+  font-size: 24px;
+}
+.delImpact s {
+  font-size: 14px;
+}
+.delStats p,
+.delStats small {
+  color: white;
+  font-size: 14px;
+}
+.delStats p {
+  margin-top: 10px;
+}
+.delivery .delList {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.delFilters {
+  margin-bottom: 8px;
+}
+.delFilters button {
+  flex: 1;
+  padding: 6px;
+}
+.delFilters [aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--green);
+  border-color: var(--green);
+  font-weight: 600;
+}
+.delUnit {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 72px 1fr minmax(130px, 34%);
+  gap: 12px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.delUnit img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.delUnit.isLinked {
+  background: #edf6f2;
+}
+.delUnit select {
+  width: 100%;
+  padding: 5px;
+  font-size: 14px;
+}
+.delUnit small {
+  color: #4e6159;
+}
+.delGood,
+.delMuted,
+.stRow small.delGood {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+}
+.delMuted {
+  color: #8b331f;
+}
+.delNote {
+  margin-top: 10px;
+}
+@media (max-width: 800px) {
+  .dialog.delivery:not([style]),
+  dialog.delivery:not([style]) {
+    max-width: 100vw;
+    max-height: 100dvh;
+    width: 100vw;
+  }
+  .delBody {
+    display: block;
+    padding: 12px;
+  }
+  .delTop,
+  .delActions {
+    padding: 10px 12px;
+  }
+  .delTop h2 {
+    font-size: 23px;
+  }
+  .delivery .delStats {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 12px;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .delStats h3,
+  .delStats p,
+  .delStats progress,
+  .delImpact {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .delStats h3 {
+    font-size: 16px;
+  }
+  .delLine {
+    display: grid;
+    gap: 0;
+    font-size: 13px;
+  }
+  .delLine b {
+    font-size: 18px;
+  }
+  .delImpact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding-top: 6px;
+  }
+  .delImpact strong {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .delStats small,
+  .delStats p,
+  .delImpact s {
+    font-size: 12px;
+  }
+  .delUnit {
+    grid-template-columns: 45px 1fr 39%;
+    gap: 7px;
+    padding: 9px 1px;
+    font-size: 14px;
+  }
+  .delUnit img {
+    width: 45px;
+    height: 45px;
+  }
+  .delUnit small,
+  .delUnit select,
+  .delGood,
+  .delMuted {
+    font-size: 13px;
+  }
+  .delActions button,
+  .delFilters button,
+  .delLaunch {
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  .delLaunch span {
+    font-size: 12px;
+  }
+}
+
+.delStats progress {
+  grid-row: 3;
+}
+.delFilters button {
+  text-align: center;
+  justify-content: center;
+}
+.delImpact s {
+  margin-inline-start: 6px;
+}
+@media (max-width: 800px) {
+  .delStats .delLine {
+    grid-row: 2;
+    align-content: start;
+  }
+  .delivery .delStats {
+    gap: 4px;
+    padding: 10px 12px;
+  }
+  .delStats h3 {
+    font-size: 15px;
+  }
+  .delUnit {
+    padding-block: 6px;
+  }
+  .delLine b {
+    line-height: 1.25;
+  }
+  .delUnit.isLinked {
+    border-inline-start: 3px solid var(--green);
+    padding-inline-start: 4px;
+  }
+  .delNote {
+    line-height: 1.45;
+    font-size: 13px;
+  }
+}
+@media (min-width: 551px) and (max-width: 800px) {
+  .delUnit {
+    grid-template-columns: 65px 1fr 32%;
+    padding: 8px 12px;
+  }
+  .delUnit img {
+    width: 60px;
+    height: 60px;
+  }
+  .delStats .delLine {
+    justify-content: center;
+    text-align: center;
+  }
+}

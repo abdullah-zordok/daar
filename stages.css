@@ -1,0 +1,429 @@
+.stLaunch {
+  color: var(--green);
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--pale);
+  padding: 6px 10px;
+}
+.duoPlan > .stLaunch {
+  width: calc(100% - 28px);
+  margin: 10px 14px 0;
+}
+dialog.staging:not([style]) {
+  width: min(1120px, 96vw);
+  max-height: 95dvh;
+  padding: 0 26px 22px;
+  overscroll-behavior: contain;
+}
+.stHead,
+.stBudget,
+.stLegend,
+.stChosen,
+.stRow,
+.stPicker,
+.stRow > div:last-child,
+.stCosts,
+.stPicker button,
+.stCosts button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stHead {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.stHead > div {
+  margin-inline-end: auto;
+  min-width: 0;
+}
+.stHead small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stHead button {
+  flex: none;
+  margin: 0;
+}
+.stHead h2,
+.stReview h2 {
+  font-size: 30px;
+  line-height: 1.25;
+  margin: 0;
+}
+.stExit,
+.stUndo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+.stMsg,
+.stWarn {
+  font-size: 14px;
+  color: var(--green);
+  background: var(--pale);
+  padding: 6px 12px;
+}
+.stMsg:empty {
+  display: none;
+}
+.stName {
+  display: block;
+  margin: 10px auto;
+}
+.stWarn,
+.staging .later {
+  color: var(--red);
+}
+.stGrid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 28px;
+  padding-top: 18px;
+}
+.stGrid section {
+  min-width: 0;
+}
+.stMap {
+  background: #eef4f1;
+  padding: 10px;
+  border-radius: 10px;
+}
+.stMap svg.stSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 330px;
+  direction: ltr;
+}
+.stSvg [role='button'] {
+  cursor: pointer;
+}
+.stSvg [aria-pressed='true'] rect {
+  stroke: currentColor;
+  stroke-width: 5;
+  fill-opacity: 0.62;
+}
+.stSvg [aria-pressed='true'] circle {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.stLegend {
+  justify-content: space-evenly;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.stLegend span:before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-inline-end: 5px;
+  background: currentColor;
+}
+.staging .owned {
+  color: #495967;
+}
+.staging .now {
+  color: var(--green);
+}
+.stBudget {
+  justify-content: space-between;
+  margin: 14px 0;
+  font-size: 15px;
+}
+.stBudget input {
+  width: 105px;
+  margin-inline-start: 8px;
+  padding: 6px;
+}
+.stCosts {
+  align-items: stretch;
+}
+.stCosts > div {
+  flex: 1;
+  background: #f3f6f5;
+  border-radius: 10px;
+  padding: 14px;
+}
+.stCosts > div:first-child {
+  background: var(--green);
+  color: white;
+}
+.staging small {
+  display: block;
+  font-size: 14px;
+}
+.stCosts strong {
+  display: block;
+  font-size: 24px;
+}
+.stCosts button {
+  width: 100%;
+  justify-content: center;
+  color: var(--green);
+  margin-top: 12px;
+  padding: 6px;
+  font-weight: 600;
+}
+.stChosen img {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  background: #f2f5f3;
+}
+.stChosen strong {
+  font-size: 21px;
+}
+.stPicker {
+  gap: 5px;
+  margin: 12px 0 6px;
+}
+.stPicker button {
+  justify-content: center;
+  flex: 1;
+  gap: 4px;
+  font-size: 15px;
+  padding: 6px;
+  font-weight: 600;
+}
+.stPicker [aria-pressed='true'] {
+  background: var(--pale);
+  border-color: currentColor;
+}
+.stRow {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.stRow img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+.stRow > div:last-child {
+  margin-inline-start: auto;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 43%;
+  justify-content: flex-end;
+}
+.stRow button {
+  padding: 0;
+  width: 44px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.stRow button[aria-pressed='true'] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  background: #edf4f1;
+}
+.stRow small:not(.later),
+.stChosen small,
+.stFees small,
+.stHead small {
+  color: #50625a;
+}
+.stFees {
+  margin-top: 14px;
+}
+.stFees table {
+  width: 100%;
+  text-align: end;
+  font-size: 14px;
+  margin: 5px 0;
+}
+.stFees :is(th, td) {
+  text-align: end;
+}
+.stFees :is(th, td):first-child {
+  text-align: start;
+}
+.stFees th {
+  color: var(--green);
+}
+dialog.stReview:not([style]) {
+  width: min(440px, 94vw);
+  padding: 22px;
+}
+.stReview > div {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.stReview p {
+  margin: 10px 0;
+}
+.stReview button {
+  display: inline-flex;
+  margin: 0;
+}
+@media (max-width: 940px) {
+  .stGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  dialog.staging:not([style]) {
+    width: min(620px, 100vw);
+    max-width: 100vw;
+    max-height: 100dvh;
+    padding: 0 14px 22px;
+  }
+  .stMap svg.stSvg {
+    max-height: 250px;
+  }
+}
+@media (max-width: 550px) {
+  .line.design {
+    flex-wrap: wrap;
+  }
+  .design button:first-child {
+    flex: 1 1 70%;
+  }
+  .design .stLaunch {
+    order: 3;
+    width: 100%;
+  }
+  .stHead {
+    gap: 5px;
+    padding: 9px 0;
+  }
+  .stHead h2 {
+    font-size: 19px;
+  }
+  .stHead small {
+    font-size: 12px;
+  }
+  .stHead .stSave {
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  .stGrid {
+    padding-top: 10px;
+  }
+  .stMap {
+    padding: 6px;
+  }
+  .stMap svg.stSvg {
+    max-height: 205px;
+  }
+  .stLegend,
+  .stFees table {
+    font-size: 12px;
+  }
+  .stBudget {
+    font-size: 14px;
+    margin: 9px 0;
+    gap: 4px;
+  }
+  .stBudget label {
+    max-width: 50%;
+  }
+  .stBudget input {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  .stCosts > div {
+    padding: 9px;
+  }
+  .stCosts strong {
+    font-size: 20px;
+  }
+  .stCosts button,
+  .stPicker button {
+    font-size: 14px;
+    padding: 4px;
+    gap: 3px;
+  }
+  .staging small {
+    font-size: 13px;
+  }
+  .stChosen img {
+    width: 52px;
+    height: 52px;
+  }
+  .stChosen strong {
+    font-size: 17px;
+  }
+  .stRow {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .stRow img {
+    width: 38px;
+    height: 38px;
+  }
+  .stPicker svg {
+    width: 15px;
+  }
+}
+
+.stGrid section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.stCosts > div:first-child small {
+  color: white;
+}
+.stRow button {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.staging .stMsg,
+.staging .stReview p[aria-live] {
+  color: var(--green);
+  font-weight: 600;
+}
+.staging .stMsg:empty,
+.staging .stReview p:empty {
+  display: none;
+}
+
+.stFull {
+  font-weight: 600;
+  color: var(--green);
+}
+.stReviewItem img {
+  float: inline-end;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.stReviewItem {
+  display: flow-root;
+}
+.stBudget label {
+  display: block;
+}
+.staging {
+  scroll-padding-top: 90px;
+}
+@media (max-width: 550px) {
+  .stBudget label {
+    width: 48%;
+  }
+  .stBudget input {
+    width: 100%;
+  }
+  .stFull {
+    font-size: 14px;
+  }
+  .stHead h2 {
+    font-size: 17px;
+  }
+  .stReviewItem img {
+    width: 38px;
+    height: 38px;
+  }
+}

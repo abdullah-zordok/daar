@@ -1,0 +1,477 @@
+.tryRoom {
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 600;
+  background: var(--pale);
+}
+.trialHead,
+.trialTitle,
+.scaleLine,
+.fitStats,
+.fitRow,
+.nudges,
+.fitActions,
+.fitCost > *,
+.trialSuccess strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trialHead {
+  margin: 0 0 20px;
+  gap: 24px;
+}
+.trialHead h1 {
+  font-size: 35px;
+  margin: 0;
+}
+.trialDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
+  gap: 3vw;
+  align-items: start;
+}
+.trialMap,
+.trialSide {
+  min-width: 0;
+}
+.trialMap:focus {
+  outline: none;
+}
+.trialTitle,
+.scaleLine,
+.fitStats,
+.fitCost > * {
+  justify-content: space-between;
+}
+.trialTitle {
+  margin-bottom: 12px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.trialTitle strong {
+  color: var(--green);
+}
+.trialFloor {
+  background: #edf3f0;
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+}
+.trialFloor svg.trialSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke-width: 1;
+  border: 2px solid #445d53;
+  background: #fff;
+  overflow: visible;
+  cursor: crosshair;
+  direction: ltr;
+}
+.trialSvg g[role='button'] {
+  cursor: pointer;
+}
+.trialSvg g:focus-visible {
+  outline: 3px solid #147aab;
+  outline-offset: 2px;
+}
+.scaleLine {
+  font-size: 14px;
+  color: #506458;
+  margin: 8px 0;
+}
+.scaleLine span:first-child:before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  border: 1px solid #769789;
+  background: var(--pale);
+}
+.fitStats {
+  background: #153c32;
+  color: white;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 16px;
+}
+.trialSide,
+.matchPanel,
+.trial label,
+.fitCost,
+.trialSuccess,
+.trialSave {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.trial label {
+  font-weight: 600;
+  gap: 6px;
+}
+.trial :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  font-weight: 400;
+}
+.trial button {
+  justify-content: center;
+}
+.matchPanel h2 {
+  font-size: 26px;
+  margin-top: 8px;
+}
+.matchPanel p {
+  margin: 0;
+}
+.matchPanel .matchRow {
+  grid-template-columns: 56px minmax(0, 1fr) minmax(120px, 36%);
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 12px;
+}
+.matchRow img,
+.fitRow img {
+  width: 56px;
+  height: 56px;
+}
+.matchRow select {
+  padding-inline: 6px;
+  font-size: 14px;
+}
+.matchCounts {
+  font-weight: 600;
+  color: var(--green);
+}
+.fitList summary {
+  margin: 0;
+  font-weight: 600;
+  padding: 10px 15px;
+  border-radius: 8px;
+}
+.fitRow {
+  padding: 10px 8px;
+  text-align: start;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.fitRow span {
+  min-width: 0;
+}
+.fitRow > span {
+  flex: 1;
+}
+.fitRow[aria-pressed='true'] {
+  background: #ecf4f0;
+  border-inline-start: 4px solid var(--green);
+}
+.fitRow:is(.missing, .conflict)[aria-pressed='true'] {
+  background: #fff3f1;
+  border-inline-start-color: var(--red);
+}
+.fitNote {
+  font-size: 14px;
+  color: var(--green);
+  display: block;
+  font-weight: 600;
+}
+.fitRow:not(.ok) :is(.fitNote, svg) {
+  color: var(--red);
+}
+.fitCost,
+.trialSuccess {
+  background: #edf4f1;
+  padding: 14px 18px;
+  border-radius: 8px;
+  gap: 6px;
+}
+.fitCost strong {
+  border-block-start: 1px dashed #8ca89d;
+  padding-top: 6px;
+  color: var(--green);
+  font-size: 18px;
+}
+.trialSuccess {
+  overflow-wrap: anywhere;
+  color: var(--green);
+  gap: 10px;
+}
+.trialControls {
+  display: grid;
+  gap: 8px;
+}
+.trialControls > .fitRow {
+  padding-inline: 0;
+}
+.trialControls .nudges {
+  justify-content: center;
+}
+.nudges button {
+  padding: 0;
+  width: 46px;
+  flex: 1;
+}
+.trialControls small {
+  text-align: start;
+}
+.fitActions {
+  flex-wrap: wrap;
+}
+.fitActions button {
+  gap: 6px;
+}
+.fitActions select {
+  flex: 1;
+}
+.fitActions .omit {
+  color: var(--red);
+}
+.trialSave {
+  margin-top: 4px;
+}
+.trialSave small {
+  color: var(--red);
+}
+@media (max-width: 900px) {
+  .trialDesk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .trialHead h1 {
+    font-size: 29px;
+  }
+  .trialHead {
+    margin-bottom: 12px;
+  }
+  .trialSide {
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .trialHead {
+    gap: 10px;
+  }
+  .trialHead h1 {
+    font-size: 23px;
+  }
+  .trialHead button {
+    padding: 6px 9px;
+    gap: 5px;
+  }
+  .trialTitle {
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .trialFloor {
+    padding: 12px;
+  }
+  .scaleLine {
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  .fitStats {
+    font-size: 14px;
+    gap: 4px;
+    padding: 10px;
+  }
+  .fitRow {
+    font-size: 14px;
+    gap: 8px;
+    padding: 9px 6px;
+  }
+  .fitRow img,
+  .matchRow img {
+    height: 46px;
+    width: 46px;
+  }
+  .fitNote,
+  .fitRow small,
+  .trialControls small,
+  .matchRow small {
+    font-size: 13px;
+  }
+  .nudges,
+  .fitActions {
+    gap: 6px;
+  }
+  .fitActions button,
+  .fitActions select {
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .fitActions select {
+    flex-basis: 112px;
+  }
+  .matchPanel .matchRow {
+    grid-template-columns: 46px minmax(0, 1fr) 34%;
+    font-size: 14px;
+    gap: 7px;
+  }
+  .matchPanel h2 {
+    font-size: 23px;
+    margin: 0;
+  }
+  .matchPanel p {
+    font-size: 14px;
+  }
+  .matchPanel {
+    gap: 9px;
+  }
+  .matchRow select {
+    font-size: 13px;
+  }
+}
+
+.trial {
+  --map-height: 43vh;
+}
+.trial:has(.trialControls) {
+  --map-height: 35vh;
+}
+.trial:has(.trialSuccess) {
+  --map-height: 50vh;
+}
+.trialFloor {
+  padding: 14px;
+}
+.fitStats {
+  padding: 0 4px;
+  gap: 2px;
+}
+.fitStats button {
+  color: #fff;
+  flex: 1;
+  background: none;
+  border: none;
+  font-weight: 500;
+  min-height: 44px;
+  font-size: 15px;
+  padding: 4px;
+  gap: 3px;
+}
+.fitStats button:disabled {
+  opacity: 1;
+  color: #c1d9d1;
+  font-weight: 400;
+}
+.fitStats button:hover:not(:disabled) {
+  background: #27564b;
+}
+.fitStats button:focus-visible {
+  outline-color: #75e0b8;
+}
+.fitStats button + button {
+  border-inline-start: 1px solid #ffffff40;
+  border-radius: 0;
+}
+.trialControls {
+  gap: 6px;
+}
+.trialControls .fitRow {
+  padding-block: 6px;
+}
+.trialTitle {
+  margin-bottom: 8px;
+}
+.trialHead {
+  margin-bottom: 14px;
+}
+main:has(.trial) {
+  padding-top: 18px;
+}
+.trial .fitRow > b {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: white;
+  background: var(--green);
+  border-radius: 50%;
+  flex: none;
+}
+.trial .fitRow:not(.ok) > b {
+  background: var(--red);
+}
+.matchRow select {
+  font-weight: 500;
+}
+@media (min-width: 901px) {
+  .trial .trialSide {
+    gap: 8px;
+  }
+  .trialSide .fitRow {
+    padding-block: 7px;
+  }
+  .fitCost {
+    padding: 10px 15px;
+    gap: 4px;
+  }
+  .trialControls .nudges {
+    gap: 8px;
+  }
+  .trialControls .nudges button {
+    max-width: 86px;
+  }
+  .trialControls .fitActions {
+    max-width: 560px;
+    width: 100%;
+    margin: auto;
+  }
+  .trialControls > small {
+    text-align: center;
+  }
+}
+@media (max-width: 900px) {
+  .trial,
+  .trial:has(.trialSuccess),
+  .trial:has(.trialControls) {
+    --map-height: 38vh;
+  }
+  .trial .fitStats button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .trial .fitRow > b {
+    width: 22px;
+    height: 22px;
+  }
+  .trial .trialFloor {
+    padding: 12px;
+  }
+  .trial:has(.matchPanel) {
+    --map-height: 25vh;
+  }
+  .trialHead h1 {
+    font-size: 21px;
+  }
+  .trialHead {
+    gap: 7px;
+  }
+  .fitStats button {
+    padding-inline: 2px;
+  }
+  .trial .matchCounts {
+    font-size: 13px;
+  }
+  .trial .fitActions select {
+    padding-inline: 3px;
+  }
+  .trial .matchRow select {
+    font-size: 14px;
+  }
+  .trialControls > .fitRow {
+    gap: 6px;
+  }
+  .trialControls > .fitRow > span {
+    flex: auto;
+  }
+}

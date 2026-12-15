@@ -1,0 +1,255 @@
+.inventoryOpen {
+  background: #005445;
+  color: white;
+  margin-block: 8px 14px;
+}
+.stocktake {
+  max-width: 1100px;
+  margin: auto;
+  padding-bottom: 40px;
+}
+.countHead,
+.countTools,
+.countProduct,
+.countSummary strong,
+.countActions,
+.recount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.countHead {
+  margin-bottom: 18px;
+}
+.countHead h1,
+.countProduct h2 {
+  margin: 0;
+}
+.countHead strong {
+  font-size: 15px;
+  color: #005445;
+}
+.countLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 33%);
+  gap: 28px;
+  align-items: start;
+}
+.countItems {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.countSummary {
+  grid-column: 2;
+  position: sticky;
+  top: 12px;
+  padding: 22px;
+  background: #e9f4f0;
+  border-radius: 14px;
+  color: #103e34;
+}
+.countSummary p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 14px 0;
+}
+.countStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  padding-block: 14px;
+  border-block: 1px solid #b4cec6;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.countStats span + span {
+  border-inline-start: 1px solid #b4cec6;
+}
+.countStats b {
+  display: block;
+  font-size: 24px;
+}
+.countActions button {
+  padding: 8px 12px;
+}
+.countActions .primary {
+  flex: 1;
+}
+.countTools {
+  margin-bottom: 14px;
+}
+.countTools label,
+.countRow label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.countPiece {
+  margin-bottom: 16px;
+  border: 1px solid #c9d7d1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.countProduct {
+  background: #f1f5f4;
+  padding: 12px 16px;
+  justify-content: flex-start;
+  gap: 16px;
+}
+.countProduct img {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.countProduct h2 {
+  font-size: 22px;
+}
+.countRow {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.85fr;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-variant-numeric: tabular-nums;
+}
+.countRow + .countRow {
+  border-top: 1px solid #dae5df;
+}
+.countRow input {
+  width: 84px;
+  min-height: 44px;
+  text-align: center;
+  font-size: 16px;
+}
+.countRow small {
+  display: block;
+  font-size: 14px;
+}
+.countRow > span {
+  color: #005445;
+  text-align: end;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.countRow .countLow,
+.countConflict {
+  color: #97331c;
+}
+.countConflict,
+.countNotice {
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-inline-start: 4px solid currentColor;
+  border-radius: 6px;
+  background: #e9f4f0;
+}
+.countConflict,
+.countRow.flagged {
+  background: #fff0ec;
+}
+.recount {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+}
+@media (max-width: 860px) {
+  .countLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .countSummary,
+  .countItems {
+    width: 100%;
+  }
+  .countSummary {
+    position: static;
+    padding: 14px;
+  }
+  .countStats {
+    padding-block: 6px;
+    margin-top: 6px;
+  }
+  .countStats b {
+    font-size: 19px;
+  }
+  .countSummary p {
+    margin: 8px 0;
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .countHead h1 {
+    font-size: 24px;
+  }
+  .countHead {
+    margin-bottom: 10px;
+  }
+  .countHead button,
+  .countTools button {
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+  .countRow {
+    grid-template-columns: minmax(0, 1fr) 76px 78px;
+    padding: 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .countRow input {
+    width: 70px;
+    padding: 4px;
+  }
+  .countRow label {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .countProduct img {
+    width: 52px;
+    height: 52px;
+  }
+  .countProduct {
+    padding: 8px;
+    gap: 10px;
+  }
+  .countProduct h2 {
+    font-size: 19px;
+  }
+  .countTools {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .countRow small {
+    font-size: 13px;
+  }
+}
+.countAck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.countHead h1 {
+  line-height: 1.35;
+}
+.countHead button {
+  flex-shrink: 0;
+}
+.countRow .recount {
+  font-size: 14px;
+}
+.countRow input[aria-invalid='true'] {
+  border-color: #97331c;
+}
+.countRow:focus-within {
+  background: #f2f8f6;
+}
+.countNotice:focus,
+.countConflict:focus {
+  outline-offset: 3px;
+}

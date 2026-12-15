@@ -1,0 +1,276 @@
+.shipLaunch,
+.shipLock,
+.shipHead,
+.shipActions,
+.shipChoice,
+.shipChoice button,
+.shipShop,
+.shipSaving,
+.shipPieces > div,
+.shipPieces span,
+.shipBlock {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.shipLaunch,
+.shipLock {
+  font-weight: 600;
+  color: var(--green);
+  margin-top: 10px;
+  background: var(--pale);
+}
+.shipLaunch {
+  width: 100%;
+  padding: 10px;
+}
+.shipLaunch span,
+.shipHead button,
+.shipPieces span {
+  margin-inline-start: auto;
+}
+.shipLock {
+  font-size: 14px;
+  background: white;
+  border: none;
+  padding: 5px;
+}
+.shipLock[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.stRow .isFixed {
+  border-style: dashed;
+}
+dialog.shipReview:not([style]) {
+  width: min(940px, 96vw);
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+  scroll-padding-block: 90px;
+}
+.shipHead,
+.shipActions {
+  position: sticky;
+  z-index: 2;
+  background: white;
+  padding: 14px 22px;
+}
+.shipHead {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--green);
+}
+.shipHead h2 {
+  font-size: 29px;
+  margin: 0;
+}
+.shipClose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+.shipBody {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 25px;
+  padding: 20px 22px;
+}
+.shipBody > div {
+  min-width: 0;
+}
+.shipShop {
+  font-weight: 600;
+  justify-content: space-between;
+}
+.shipShop select {
+  flex: 1;
+}
+.shipChoice {
+  margin: 14px 0;
+}
+.shipChoice button {
+  flex: 1;
+  justify-content: center;
+  padding: 6px 3px;
+  font-weight: 600;
+  font-size: 15px;
+  gap: 5px;
+}
+.shipChoice button[aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--green);
+  border-color: var(--green);
+}
+.shipPieces > div {
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.shipPieces .moving {
+  border-inline-start: 3px solid var(--green);
+  background: var(--pale);
+}
+.shipPieces img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.shipPieces span {
+  font-weight: 600;
+  color: var(--green);
+  gap: 3px;
+  flex: none;
+}
+.shipReview small,
+.shipActions span,
+.shipLaunch span {
+  font-size: 14px;
+  color: #455d54;
+}
+.shipSaving {
+  background: var(--green);
+  color: white;
+  border-radius: 10px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.shipSaving > div + div {
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid #ffffff66;
+}
+.shipSaving small {
+  color: white;
+}
+.shipSaving strong {
+  font-size: 23px;
+}
+.shipReview table {
+  width: 100%;
+  font-size: 15px;
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+.shipReview :is(td, th) {
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+}
+.shipReview th:first-child {
+  text-align: start;
+}
+.shipReview thead,
+.shipReview td:last-child {
+  color: var(--green);
+  font-weight: 600;
+}
+.shipLoss {
+  color: var(--red);
+}
+.shipBlock {
+  background: #fff1ef;
+  color: #942f20;
+  margin: 0 22px 12px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.shipBlock button {
+  color: var(--green);
+  font-weight: 600;
+}
+.shipActions {
+  bottom: 0;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+.shipActions button {
+  margin: 0;
+  flex: none;
+}
+@media (max-width: 800px) {
+  dialog.shipReview:not([style]) {
+    width: min(570px, 100vw);
+    max-width: 100vw;
+    max-height: 100dvh;
+  }
+  .shipBody {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+  .shipHead,
+  .shipActions {
+    padding: 8px 14px;
+  }
+  .shipHead h2 {
+    font-size: 23px;
+  }
+  .shipChoice {
+    margin: 8px 0;
+  }
+  .shipChoice button,
+  .shipPieces > div,
+  .shipReview table,
+  .shipLaunch {
+    font-size: 14px;
+  }
+  .shipPieces > div {
+    padding: 6px;
+    gap: 5px;
+  }
+  .shipPieces img {
+    width: 42px;
+    height: 42px;
+  }
+  .shipPieces span {
+    font-size: 13px;
+  }
+  .shipReview small,
+  .shipLaunch span,
+  .shipActions span {
+    font-size: 12px;
+  }
+  .shipSaving {
+    padding: 9px 12px;
+  }
+  .shipSaving strong {
+    font-size: 19px;
+  }
+  .shipReview :is(td, th) {
+    padding: 4px 1px;
+  }
+  .shipReview table {
+    margin: 5px 0;
+  }
+  .shipBlock {
+    margin: 0 14px 8px;
+    padding: 6px;
+    font-size: 13px;
+  }
+  .shipActions button {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+}
+
+.shipBlock span {
+  flex: 1 1 130px;
+}
+.shipBlock span bdi {
+  white-space: nowrap;
+}
+.shipBlock button {
+  padding-inline: 10px;
+}
+.shipReview table bdi {
+  white-space: nowrap;
+}
+.shipActions button:focus-visible,
+.shipChoice button:focus-visible {
+  outline-offset: 1px;
+}

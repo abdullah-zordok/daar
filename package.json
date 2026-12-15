@@ -1,0 +1,28 @@
+{
+  "name": "daar-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "node qa/dev.mjs",
+    "test": "node --experimental-strip-types --test qa/domain.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5",
+    "@fontsource/noto-naskh-arabic": "^5",
+    "lucide-react": "^0.550.0",
+    "prettier": "^3.10.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.181",
+    "playwright": "^1.56",
+    "sharp": "^0.34",
+    "typescript": "^5.9",
+    "vite": "^7"
+  }
+}

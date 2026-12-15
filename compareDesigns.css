@@ -1,0 +1,450 @@
+.compareStart {
+  width: 100%;
+  justify-content: center;
+  margin: 6px auto;
+  font-weight: 600;
+}
+main:has(.duo) {
+  padding-top: 20px;
+}
+.duo {
+  --sub: #52645d;
+}
+.duoHead,
+.duoPick,
+.duoMeta,
+.duoCaption,
+.duoSummary,
+.duoAlert,
+.diffItem,
+.duoTabs button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.duoHead {
+  margin-bottom: 18px;
+}
+.duoHead h1 {
+  margin: 0;
+  font-size: 36px;
+}
+.duoHead button:first-child {
+  padding: 0;
+  justify-content: center;
+  width: 44px;
+}
+.flipPlans {
+  margin-inline-start: auto;
+  color: var(--green);
+  font-weight: 600;
+}
+.duoMaps,
+.duoDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.duoPlan {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  background: white;
+}
+.duoPick {
+  padding: 10px 14px;
+}
+.duoPick b,
+.diffItem > b,
+.duoTabs b {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  color: white;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.duoPlan:nth-child(2) .duoPick b,
+.duoTabs button:nth-child(2) b {
+  background: #a63924;
+}
+.duoPick select {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 18px;
+  padding-inline: 6px;
+  border-color: transparent;
+}
+.openPlan {
+  color: var(--green);
+  gap: 6px;
+}
+.duoPaper {
+  display: grid;
+  place-items: center;
+  background: #eff4f1;
+  padding: 8px;
+}
+.duoPaper svg.duoSvg {
+  width: 100%;
+  height: auto;
+  direction: ltr;
+  stroke-width: 1;
+}
+.duoSvg g[role='button'] {
+  cursor: pointer;
+}
+.duoSvg g[role='button']:focus-visible {
+  outline: 3px solid #147aab;
+  outline-offset: 3px;
+}
+.duoMeta {
+  padding: 10px 18px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.duoMeta strong {
+  margin-inline-start: auto;
+  color: var(--green);
+  font-size: 21px;
+}
+.duoCaption {
+  margin: 12px 0;
+  justify-content: space-between;
+  color: var(--sub);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.duoCaption span:last-child {
+  font-weight: 600;
+  color: var(--green);
+}
+.duoSummary {
+  background: #153c32;
+  padding: 16px 22px;
+  color: white;
+  border-radius: 10px;
+  justify-content: space-between;
+}
+.duoSummary > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.duoSummary strong {
+  font-size: 20px;
+}
+.duoSummary div:last-child strong {
+  font-size: 23px;
+}
+.duoAlert {
+  padding-block: 10px;
+  color: #a63924;
+  font-weight: 500;
+}
+.duoDetails {
+  margin-top: 12px;
+  gap: 4vw;
+}
+.duoDetails h2 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+.diffItem {
+  width: 100%;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  padding: 12px 10px;
+}
+.diffItem[aria-pressed='true'] {
+  background: var(--pale);
+  box-shadow: inset 0 -2px var(--green);
+}
+.diffItem img {
+  width: 70px;
+  height: 70px;
+}
+.diffItem > b {
+  width: 26px;
+  height: 26px;
+}
+.diffName,
+.diffValue {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.diffName {
+  min-width: 0;
+}
+.diffName strong,
+.diffValue > bdi {
+  font-size: 17px;
+}
+.diffName small {
+  font-size: 14px;
+}
+.deficit {
+  color: var(--red);
+  font-weight: 600;
+}
+.diffValue {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.duoMakers table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-top: 10px;
+}
+.duoMakers :is(th, td) {
+  text-align: end;
+  padding: 6px;
+}
+.duoMakers :is(th, td):first-child {
+  text-align: start;
+}
+.duoMakers tbody th {
+  background: var(--pale);
+  color: var(--green);
+}
+.duoMakers tfoot {
+  border-top: 2px solid var(--green);
+}
+.duoTabs {
+  display: none;
+}
+.duo dialog.protectPlan {
+  width: min(440px, 94vw);
+  padding: 24px;
+}
+.protectPlan h2 {
+  font-size: 27px;
+}
+.protectPlan label {
+  display: grid;
+  justify-content: stretch;
+}
+.protectPlan button {
+  justify-content: center;
+}
+@media (max-width: 950px) {
+  .duoMaps {
+    gap: 14px;
+  }
+  .duoDetails {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duoPick {
+    gap: 6px;
+    padding: 6px;
+  }
+  .duoPick select {
+    font-size: 16px;
+  }
+  .duoMeta {
+    font-size: 13px;
+    gap: 8px;
+    padding: 10px;
+  }
+  .duoMeta strong {
+    font-size: 17px;
+  }
+  .duoSummary > div {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+  }
+  .duoSummary > div:last-child {
+    align-items: end;
+  }
+}
+@media (max-width: 700px) {
+  .duoHead {
+    gap: 7px;
+    margin-bottom: 6px;
+  }
+  .duoHead h1 {
+    font-size: 22px;
+  }
+  .duoHead .flipPlans {
+    padding: 7px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .duoTabs {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: white;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding-block: 7px;
+  }
+  .duoTabs button {
+    min-width: 0;
+    gap: 5px;
+    font-size: 14px;
+    padding: 5px;
+  }
+  .duoTabs button[aria-selected='true'] {
+    background: var(--pale);
+    border-color: var(--green);
+  }
+  .duoTabs b {
+    width: 23px;
+    height: 23px;
+  }
+  .duoTabs span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .duoMaps {
+    display: block;
+    scroll-margin-top: 60px;
+  }
+  .duoPlan:not(.front) {
+    display: none;
+  }
+  .duoPick b {
+    display: none;
+  }
+  .duoPick select,
+  .openPlan {
+    font-size: 15px;
+  }
+  .duoSummary {
+    padding: 10px 12px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .duoSummary strong,
+  .duoSummary div:last-child strong {
+    font-size: 15px;
+  }
+  .duoCaption {
+    font-size: 13px;
+    gap: 2px;
+    margin-block: 8px;
+  }
+  .duoAlert {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .duoDetails {
+    margin-top: 8px;
+  }
+  .duoDetails h2 {
+    font-size: 23px;
+  }
+  .diffItem {
+    font-size: 13px;
+    gap: 7px;
+    padding: 10px 4px;
+  }
+  .diffItem img {
+    height: 46px;
+    width: 46px;
+  }
+  .diffItem > b {
+    height: 22px;
+    width: 22px;
+  }
+  .diffItem :is(small, .diffValue, .diffName) {
+    font-size: 12px;
+  }
+  .diffName strong,
+  .diffValue > bdi {
+    font-size: 14px;
+  }
+  .duoMakers table {
+    font-size: 12px;
+  }
+  .duoMakers :is(th, td) {
+    padding: 6px 2px;
+  }
+  .duoMakers bdi {
+    white-space: normal;
+  }
+  main:has(.duo) {
+    padding-top: 10px;
+  }
+}
+
+.duoCaption {
+  margin: 2px 0;
+}
+.jumpDiff {
+  color: var(--green);
+  font-weight: 600;
+  padding: 6px 0;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #7fb2a6;
+}
+.duoMakers tfoot tr:last-child {
+  background: #153c32;
+  color: white;
+}
+.duoMakers table {
+  font-variant-numeric: tabular-nums;
+}
+.duoDetails h2 {
+  margin-top: 0;
+}
+.diffItem {
+  scroll-margin-block-start: 62px;
+}
+.duoSummary {
+  scroll-margin-top: 64px;
+}
+@media (max-width: 700px) {
+  .duoHead .flipPlans {
+    white-space: nowrap;
+  }
+  .duoHead button:first-child {
+    flex: none;
+  }
+  .duoCaption {
+    gap: 0;
+    justify-content: center;
+    margin: 6px 0 0;
+  }
+  .duoCaption > span {
+    width: 100%;
+    text-align: center;
+  }
+  .duoMakers table {
+    font-size: 13px;
+  }
+  .duoTabs button {
+    overflow: hidden;
+  }
+  .duoSummary > div {
+    min-width: 0;
+  }
+}
+@media (max-width: 385px) {
+  .duoHead h1 {
+    font-size: 19px;
+  }
+  .duoHead .flipPlans {
+    gap: 3px;
+    font-size: 12px;
+    padding: 5px;
+  }
+  .duoHead {
+    gap: 5px;
+  }
+}
