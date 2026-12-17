@@ -1,0 +1,818 @@
+/* DAAR — typography and spacing for the light storefront */
+@media screen {
+  :root {
+    --line: #cfdad5;
+  }
+  :lang(ar) :is(h1, h2, h3) {
+    line-height: 1.42;
+  }
+  :lang(en) :is(h1, h2) {
+    letter-spacing: -0.018em;
+    line-height: 1.2;
+  }
+  :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  p,
+  small {
+    color: #43544d;
+  }
+  .bar nav a,
+  .lang,
+  .demo,
+  .crumb,
+  .filters label {
+    font-weight: 600;
+  }
+  .crumb {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .hero aside > p,
+  .story p,
+  .journal p {
+    color: #374e45;
+    text-wrap: pretty;
+  }
+  .hero aside > p {
+    margin-block: 6px 18px;
+  }
+  .hero .items .line {
+    padding-block: 13px;
+  }
+  .hero .items .lineinfo strong {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  .hero .items .lineinfo small {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .hero .items bdi,
+  .pieceBar summary bdi,
+  .grid article a bdi {
+    color: var(--green);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero .items bdi {
+    font-size: 17px;
+  }
+  .story .eyebrow,
+  .journal .eyebrow,
+  .hero aside .eyebrow {
+    font-size: 16px;
+  }
+  .makerTerms {
+    row-gap: 6px;
+    column-gap: 12px;
+  }
+  .makerTerms small,
+  .makerLink small {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .makerLink strong {
+    line-height: 1.4;
+  }
+  .filters {
+    margin-top: 10px;
+    padding-block: 18px;
+    gap: 10px;
+  }
+  .filters :is(select, input:not([type="checkbox"])) {
+    border-color: #8a9e96;
+    padding-inline: 12px;
+  }
+  .filters input::placeholder {
+    color: #465c53;
+    opacity: 1;
+  }
+  .filters input[type="number"] {
+    width: 134px;
+  }
+  .filters select {
+    font-weight: 600;
+  }
+  .filters + .grid {
+    margin-top: 24px;
+  }
+  .grid article a > small {
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #475e55;
+  }
+  .grid article a .row {
+    margin: 3px 0 13px;
+    gap: 10px;
+    line-height: 1.45;
+  }
+  .grid article a strong {
+    font-size: 19px;
+  }
+  .grid article a bdi {
+    font-size: 17px;
+  }
+  .narrow > section {
+    margin-top: 18px;
+  }
+  .narrow > section h3 {
+    font-size: 22px;
+    color: var(--green);
+    line-height: 1.35;
+  }
+  .narrow > section .line > div:first-of-type {
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .narrow > section .line small {
+    font-weight: 400;
+    margin: 2px 0 5px;
+  }
+  .narrow > section .line .actions {
+    font-weight: 600;
+    gap: 10px;
+  }
+  .narrow > section .row {
+    margin-block: 10px;
+  }
+  .narrow > section .row:not(strong) {
+    color: #41564c;
+  }
+  .narrow > h2.row {
+    border-top: 1px solid #9cb1a7;
+    padding-block-start: 14px;
+    margin-block: 20px 16px;
+    font-size: 30px;
+  }
+  .narrow > h2.row bdi {
+    color: var(--green);
+  }
+  .narrow bdi,
+  .countStats b,
+  .shipment {
+    font-variant-numeric: tabular-nums;
+  }
+  .workspace .boardHint,
+  .workspace button.line small,
+  .shipment small {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .workspace button.line small {
+    margin-block-start: 4px;
+  }
+  .countRow small {
+    font-weight: 400;
+  }
+  .countRow > div:first-child {
+    font-weight: 600;
+  }
+  .countProduct h2,
+  .countHead h1 {
+    line-height: 1.4;
+  }
+  .sheet:not(.ink) .caption small {
+    color: #40574c;
+  }
+  .split > .zoom + div h2 {
+    color: var(--green);
+    margin-block: 10px 14px;
+    font-size: clamp(24px, 2.1vw, 32px);
+  }
+}
+@media screen and (max-width: 900px) {
+  .hero .items .lineinfo strong {
+    font-size: 17px;
+  }
+  .hero .items bdi {
+    font-size: 15px;
+  }
+  .makerLink small {
+    font-size: 13px;
+  }
+  .hero .items .line {
+    padding-block: 9px;
+  }
+  .hero .items .lineinfo small {
+    font-size: 14px;
+  }
+  .filters {
+    gap: 8px;
+  }
+  .filters :is(select, input:not([type="checkbox"])) {
+    padding-inline: 8px;
+  }
+}
+@media screen and (max-width: 600px) {
+  main h1:not(.hero h1, .sheet h1, .countHead h1, .planTitle h1) {
+    font-size: 32px;
+  }
+  .hero .pager h1 {
+    font-size: 26px;
+    line-height: 1.3;
+  }
+  .hero .scene .pager {
+    font-size: 13px;
+  }
+  .hero .items .line {
+    padding-block: 6px;
+  }
+  .hero .items .lineinfo strong {
+    font-size: 16px;
+  }
+  .hero .items .lineinfo small {
+    font-size: 13px;
+  }
+  .hero .items bdi {
+    font-size: 14px;
+  }
+  .makerTerms small {
+    font-size: 14px;
+  }
+  .makerTerms small:nth-of-type(2) {
+    margin-inline-start: 0;
+  }
+  .story h1,
+  .journal h2 {
+    margin-block: 6px 10px;
+  }
+  .filters {
+    gap: 8px 6px;
+    padding-block: 14px;
+  }
+  .filters :is(input, select, label) {
+    font-size: 14px;
+  }
+  .filters input[type="number"] {
+    width: 108px;
+  }
+  .filters select:last-of-type {
+    padding-inline: 5px;
+    flex-grow: 1;
+  }
+  .filters select:nth-of-type(-n + 2) {
+    width: calc(50% - 3px);
+  }
+  .grid article a strong {
+    font-size: 18px;
+  }
+  .narrow > section .line .actions {
+    gap: 6px;
+  }
+  .narrow > section h3 {
+    font-size: 20px;
+  }
+  .narrow > section .line {
+    gap: 9px;
+    padding-block: 12px;
+  }
+  .narrow > section .line small {
+    font-size: 13px;
+  }
+  .narrow > h2.row {
+    font-size: 26px;
+  }
+  .narrow > section .line .icon {
+    flex-shrink: 0;
+  }
+}
+
+/* Catalogue cards share an action baseline even when product titles wrap. */
+@media screen {
+  .catalog {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 32px 22px;
+  }
+  .catalog article {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+  }
+  .catalog article a strong,
+  .hero .lineinfo span {
+    overflow-wrap: anywhere;
+  }
+  .catalog article > .row {
+    margin: auto 0 0;
+    padding: 0;
+  }
+  .catalog article > .row button:first-child {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 6px;
+    min-height: 46px;
+  }
+  .hero .items .line {
+    padding-inline: 12px;
+    gap: 12px;
+  }
+  .hero .items .lineinfo {
+    position: relative;
+    gap: 14px;
+  }
+  .hero .items .lineinfo em {
+    position: absolute;
+    inset-inline-start: -7px;
+    top: -5px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .hero .items .highlight .lineinfo em {
+    background: var(--green);
+    color: white;
+    border-color: white;
+  }
+  .hero .items .lineinfo img {
+    flex: none;
+  }
+  .narrow:has(> h2.row) > section .line img {
+    width: 78px;
+    height: 78px;
+  }
+  .narrow > h2.row {
+    background: var(--pale);
+    border: 0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    flex-wrap: wrap;
+  }
+}
+@media screen and (max-width: 900px) {
+  .catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 16px;
+  }
+}
+@media screen and (max-width: 600px) {
+  .catalog {
+    gap: 24px 12px;
+  }
+  .catalog article > .row .icon {
+    position: absolute;
+    inset-inline-end: 5px;
+    top: 5px;
+  }
+  .catalog article > .row button:first-child {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .catalog article a > small {
+    margin-top: 9px;
+    font-size: 13px;
+  }
+  .catalog article a .row {
+    flex-direction: column;
+    align-items: start;
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+  .catalog article a strong,
+  .catalog article a bdi {
+    font-size: 16px;
+  }
+  .hero .items .line {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .hero .items .lineinfo {
+    gap: 10px;
+  }
+  .hero .items .lineinfo img,
+  .hero .pieceBar img {
+    width: 50px;
+    height: 50px;
+  }
+  .narrow:has(> h2.row) > section .line img {
+    width: clamp(50px, 16vw, 68px);
+    height: clamp(50px, 16vw, 68px);
+  }
+  .narrow > h2.row {
+    margin-block: 16px 12px;
+    padding: 10px 12px;
+  }
+}
+
+/* Keep the cloud action with the other account controls. */
+.tools #labs-cloud {
+  position: static;
+  z-index: auto;
+}
+.tools #labs-cloud::part(launcher) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  opacity: 1;
+}
+.tools #labs-cloud::part(launcher):hover,
+.tools #labs-cloud::part(launcher):focus-visible {
+  background: var(--pale);
+  color: var(--green);
+}
+:is(.catalog, .scene) .icon[aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+  border-color: white;
+}
+:is(.catalog, .scene) .icon[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.catalog article > .row .soft,
+.hero .items .icon.on {
+  border-color: var(--green);
+}
+.reasonHint {
+  border-inline-start: 3px solid var(--green);
+  padding-inline-start: 9px;
+  color: var(--green);
+  font-weight: 600;
+}
+.returnFields select:required:invalid {
+  border-color: var(--green);
+}
+@media screen and (max-width: 410px) {
+  .tools .demo {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+}
+@media screen and (max-width: 349px) {
+  .tools .demo {
+    display: none;
+  }
+}
+
+/* Touch targets and focus on the room photograph. */
+@media screen {
+  .scene .pin:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 8px var(--green), 0 0 0 10px white;
+    z-index: 1;
+  }
+  .filters label {
+    min-height: 44px;
+    gap: 7px;
+    cursor: pointer;
+  }
+  .filters input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--green);
+  }
+  .filters label:focus-within {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .pad :is(.saveForm, .collectionForm) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-block: 18px;
+  }
+  .pad :is(.saveForm, .collectionForm) label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    font-weight: 600;
+  }
+  .pad :is(.saveForm, .collectionForm) input {
+    width: 100%;
+    font-size: 16px;
+    font-weight: 400;
+    min-height: 48px;
+    border-color: #8a9e96;
+  }
+  .pad :is(.saveForm, .collectionForm) input:focus {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+  }
+  dialog:has(.pad) {
+    overscroll-behavior: contain;
+  }
+}
+@media screen and (max-width: 900px) {
+  .hero .scene .pin {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  .hero .scene .pin span {
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .narrow > section .line .actions .icon {
+    width: 44px;
+    height: 44px;
+  }
+  .narrow > section .line .actions {
+    flex: none;
+  }
+  .pad .row .icon {
+    min-width: 44px;
+  }
+  .filters input:not([type="checkbox"]),
+  .returnSlip :is(select, textarea) {
+    font-size: 16px;
+  }
+  .filters input[type="number"] {
+    width: 118px;
+  }
+}
+@media screen and (max-width: 400px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .filters input[type="search"],
+  .filters label {
+    grid-column: 1 / -1;
+  }
+  .filters :is(select:nth-of-type(n), input[type="number"]) {
+    width: 100%;
+  }
+  .filters label {
+    padding-inline: 10px;
+    background: var(--pale);
+    border-radius: 7px;
+  }
+  .returnFields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .returnFields label:first-child {
+    width: 100%;
+  }
+}
+
+/* Room changes keep pins stationary. Start the reveal only once the photo loads. */
+@keyframes room-photo-in {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+@keyframes panel-in {
+  from { opacity: 0; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scene > img[data-ready] {
+    animation: room-photo-in 180ms ease-out;
+  }
+  dialog[open]:has(.pad) {
+    animation: panel-in 160ms ease-out;
+  }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  button:active,
+  .journalImage a:hover img {
+    transform: none;
+  }
+  .hero .scene .pin:is(:hover, :active, .active) {
+    transform: translate(-50%, -50%);
+  }
+}
+@media screen {
+  dialog:has(.pad)::backdrop {
+    background: rgb(14 23 20 / 38%);
+  }
+  .pad:has(.focusPiece) > .row {
+    gap: 10px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  .pad .focusPiece {
+    gap: 16px;
+    padding-block: 16px;
+    border: 0;
+  }
+  .pad .focusPiece > div {
+    margin-inline: 0 !important;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .focusPiece small {
+    margin-block: 4px 8px;
+    font-weight: 400;
+  }
+  .focusPiece > div > bdi {
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+  .pad .focusPiece + .actions {
+    margin-block: 0 6px;
+  }
+  .pad:has(.focusPiece) > .textlink {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  :is(.stLaunch, .delLaunch, .shipLaunch, .reviewnow, .reviewlater, .tryRoom, .beginTrial) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(.stLaunch, .delLaunch, .shipLaunch, .reviewnow, .reviewlater, .tryRoom, .beginTrial):active {
+    filter: brightness(.9);
+  }
+}
+@media screen and (max-width: 600px) {
+  .pad:has(.focusPiece) {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .pad .focusPiece img {
+    width: 40%;
+  }
+}
+
+/* Product page: compare the two sizes without moving the purchase controls. */
+@media screen {
+  .productDetail {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 68px);
+  }
+  .productDetail .zoom img {
+    aspect-ratio: 1;
+  }
+  .productInfo > .textlink {
+    min-height: 36px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .pieceHeading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .pieceHeading h1 {
+    margin: 0;
+    font-size: clamp(32px, 3vw, 48px);
+    overflow-wrap: anywhere;
+  }
+  .productDetail .pieceHeading h2 {
+    margin: 0;
+    color: var(--green);
+    font-size: clamp(24px, 2vw, 31px);
+  }
+  .productInfo > p {
+    margin: 6px 0 22px;
+    color: #43544d;
+  }
+  .pieceSizes {
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .pieceSizes legend span {
+    float: inline-end;
+    font-size: 13px;
+    font-weight: 400;
+    color: #43544d;
+    margin-block-start: 2px;
+  }
+  .pieceSizes legend {
+    width: 100%;
+    padding: 0;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .pieceSizes > div, .purchase {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pieceSizes a {
+    display: grid;
+    align-content: start;
+    border: 1px solid #8a9e96;
+    padding: 12px 14px;
+    gap: 6px;
+    border-radius: 8px;
+  }
+  .pieceSizes a:hover {
+    border-color: var(--green);
+  }
+  .pieceSizes [aria-current] {
+    background: var(--pale);
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+    color: var(--green);
+  }
+  .pieceSizes a > bdi {
+    font-weight: 600;
+    justify-self: start;
+    white-space: normal;
+  }
+  .pieceSizes a span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 22px;
+  }
+  .pieceSizes strong {
+    color: var(--red);
+    font-size: 14px;
+  }
+  .purchase {
+    grid-template-columns: 1.4fr 1fr;
+    margin-top: 16px;
+  }
+  .purchase button {
+    justify-content: center;
+    min-height: 54px;
+    padding-inline: 6px;
+    gap: 7px;
+  }
+  .purchase .soft {
+    background: white;
+  }
+  .productInfo .pieceExtras {
+    border-top: 1px solid var(--line);
+    margin: 24px 0 4px;
+    padding-top: 12px;
+    gap: 6px 16px;
+  }
+  .productInfo .pieceExtras button, .productInfo > button {
+    border-color: transparent;
+    padding: 6px 0;
+    gap: 6px;
+    color: var(--green);
+  }
+  .productInfo .pieceExtras button[aria-pressed="true"] {
+    font-weight: 600;
+    background: transparent;
+  }
+  .pieceExtras [aria-pressed="true"] .lucide-bookmark {
+    fill: currentColor;
+  }
+}
+@media screen and (min-width: 701px) and (max-width: 900px) {
+  .productDetail {
+    grid-template-columns: minmax(0, 1fr) minmax(344px, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+}
+@media screen and (max-width: 900px) {
+  .pieceSizes a {
+    padding: 8px 9px;
+    font-size: 14px;
+    gap: 3px;
+  }
+  .pieceSizes > div, .purchase {
+    gap: 8px;
+  }
+  .purchase {
+    margin-top: 12px;
+  }
+  .purchase button {
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .productInfo > p {
+    margin: 3px 0 12px;
+  }
+  .productInfo .pieceExtras {
+    margin-top: 16px;
+  }
+}
+@media screen and (max-width: 700px) {
+  .productDetail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .productDetail .zoom {
+    width: min(100%, 45svh);
+    justify-self: center;
+  }
+  main:has(.productDetail) .crumb {
+    margin-bottom: 12px;
+  }
+  main .productDetail .pieceHeading h1 {
+    font-size: clamp(24px, 6.7vw, 32px);
+  }
+  .productDetail .pieceHeading h2 {
+    font-size: 21px;
+  }
+  .pieceSizes legend {
+    margin-bottom: 5px;
+  }
+}

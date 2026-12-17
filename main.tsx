@@ -77,6 +77,7 @@ import '@fontsource/ibm-plex-sans-arabic/600.css'
 import '@fontsource/noto-naskh-arabic/700.css'
 import './style.css'
 import './furnish.css'
+import './readability.css'
 import { OpeningLayer, OpeningTools, OpeningEdit, Clearance, openingLabel } from './Openings'
 import { validOpenings, obstructions, blocksDoor } from './domain'
 import { Swap } from './Swap'
@@ -109,9 +110,13 @@ function Dialog({
     const d = ref.current!,
       el = document.activeElement as HTMLElement
     d.showModal()
+    d.querySelector<HTMLInputElement>('.saveForm input, .collectionForm input')?.focus()
     return () => {
       d.close()
-      el?.focus({ preventScroll: true })
+      if (el?.isConnected && !document.querySelector('dialog[open]')) {
+        el.focus({ preventScroll: true })
+        if (el !== document.body) el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
     }
   }, [])
   return (
@@ -136,6 +141,24 @@ function Dialog({
     </dialog>
   )
 }
+// Keep the shared toolbar mounted once, outside the scrolling product grid.
+function CloudSlot({ label }: { label: string }) {
+  const slot = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const host = document.getElementById('labs-cloud')
+    const launch = host?.shadowRoot?.getElementById('launch')
+    if (!host || !launch || !slot.current) return
+    if (host.parentElement !== slot.current) slot.current.append(host)
+    launch.setAttribute('part', 'launcher')
+    launch.setAttribute('aria-label', label)
+    launch.setAttribute('aria-haspopup', 'dialog')
+    launch.title = label
+    const dialog = host.shadowRoot?.querySelector('dialog')
+    if (dialog) dialog.setAttribute('aria-label', label)
+  }, [label])
+  return <span ref={slot} />
+}
+
 function App() {
   const [, render] = useReducer((i) => i + 1, 0)
   const [stageIndex, stageAt] = useState(-1)
@@ -251,15 +274,16 @@ function App() {
       {label}
     </a>
   )
-  const icon = (name: string, child: React.ReactNode, fn: () => void, on = false) => (
-    <button className={'icon ' + (on ? 'on' : '')} aria-label={name} title={name} onClick={fn}>
+  const icon = (name: string, child: React.ReactNode, fn: () => void, on = false, isToggle = false) => (
+    <button className={'icon ' + (on ? 'on' : '')} aria-label={name} title={name} aria-pressed={isToggle ? on : undefined} onClick={fn}>
       {child}
     </button>
   )
-  function toggle(a: number[], i: number) {
+  function toggle(a: number[], i: number, subject?: string) {
     if (a.includes(i)) a.splice(a.indexOf(i), 1)
     else a.push(i)
-    commit()
+    const result = a.includes(i) ? T('تم الحفظ', 'Saved') : T('أُزيل من المحفوظات', 'Removed from saved')
+    commit(subject ? subject + ' · ' + result : '')
   }
   const arrow = en ? <ArrowRight /> : <ArrowLeft />,
     studio = T('مخطط الغرفة', 'Room planner'),
@@ -329,12 +353,12 @@ function App() {
   const inPlan = (v: Item) => plan.items.some((t) => t.id === v.id)
   const planBtn = (v: Item) =>
     inPlan(v) ? (
-      <button className="soft" onClick={() => nav('/studio')}>
+      <button className="soft" aria-description={v.name[L] + ' · ' + studio} onClick={() => nav('/studio')}>
         <Check />
         {added}
       </button>
     ) : (
-      <button onClick={() => place(v)}>
+      <button aria-description={v.name[L]} onClick={() => place(v)}>
         <Plus />
         {add}
       </button>
@@ -347,7 +371,7 @@ function App() {
   )
   const cards = (items: Item[]) =>
     items.length ? (
-      <div className="grid">
+      <div className="grid catalog">
         {items.map((v) => (
           <article key={v.id}>
             {link(
@@ -363,7 +387,13 @@ function App() {
             )}
             <div className="row">
               {planBtn(v)}
-              {icon(saved, <Heart />, () => toggle(s.saved, v.id), s.saved.includes(v.id))}
+              {icon(
+                saveText + ' · ' + v.name[L],
+                <Heart />,
+                () => toggle(s.saved, v.id, v.name[L]),
+                s.saved.includes(v.id),
+                true,
+              )}
             </div>
           </article>
         ))}
@@ -416,6 +446,7 @@ function App() {
               <Photo
                 key={r}
                 fetchPriority="high"
+                onLoad={(event) => { event.currentTarget.dataset.ready = 'true' }}
                 src={'/room' + r + '.webp'}
                 srcSet={
                   r >= 4
@@ -437,6 +468,8 @@ function App() {
                   }
                   style={{ left: u * 100 + '%', top: v * 100 + '%' }}
                   aria-label={db[variantId].name[L]}
+                  aria-haspopup="dialog"
+                  aria-description={T('نقطة ', 'Point ') + N(i + 1) + (inPlan(db[variantId]) ? ' · ' + added : '')}
                   aria-pressed={active?.variantId === variantId}
                   onClick={() => inspect(db[variantId])}
                 >
@@ -444,7 +477,13 @@ function App() {
                 </button>
               ))}
               <div className="favorite">
-                {icon(T('حفظ الغرفة', 'Save room'), <Heart />, () => toggle(s.liked, r), s.liked.includes(r))}
+                {icon(
+                  T('حفظ الغرفة', 'Save room') + ' · ' + rooms[r][L],
+                  <Heart />,
+                  () => toggle(s.liked, r, rooms[r][L]),
+                  s.liked.includes(r),
+                  true,
+                )}
               </div>
               <div className={r ? 'pager other' : 'pager'}>
                 <h1>{rooms[r][L]}</h1>
@@ -494,6 +533,7 @@ function App() {
                   <div key={item.id} className={'line ' + (selected?.id === item.id ? 'highlight' : '')}>
                     <button
                       className="lineinfo"
+                      aria-haspopup="dialog"
                       aria-pressed={selected?.id === item.id}
                       onClick={() => inspect(item)}
                     >
@@ -1073,6 +1113,7 @@ function App() {
                 {T('اسم التصميم', 'Design name')}
                 <input
                   name="title"
+                  dir="auto"
                   required
                   maxLength={50}
                   onChange={(e) => e.target.setCustomValidity('')}
@@ -1113,7 +1154,7 @@ function App() {
                 >
                   {d.plan.items.length ? photo(db[d.plan.items[0].id]) : <LayoutGrid />}
                   <span>
-                    {d.name}
+                    <bdi>{d.name}</bdi>
                     <small>
                       {obstructions(d.plan, db).length
                         ? T('مسودة · عائق بالباب · ', 'Draft · obstructed · ')
@@ -1338,7 +1379,7 @@ function App() {
         <div className="actions filters">
           <input
             type="search"
-            aria-label={discover}
+            aria-label={T('ابحث عن قطعة أو صانع', 'Search by piece or maker')}
             placeholder={T('ابحث عن قطعة أو صانع', 'Piece or maker')}
             value={query}
             onChange={(e) => search(e.target.value)}
@@ -1359,6 +1400,7 @@ function App() {
           <input
             type="number"
             min="0"
+            aria-label={T('الحد الأعلى للسعر بالريال', 'Maximum price in SAR')}
             placeholder={T('حتى (ر.س.)', 'Max SAR')}
             value={max}
             onChange={(e) => price(e.target.value)}
@@ -1397,35 +1439,64 @@ function App() {
       isCompared = s.compare.includes(v.id)
     return (
       <>
-        <div className="split">
+        <div className="split productDetail">
           <button className="zoom" onClick={() => show('zoom')} aria-label={T('تكبير', 'Zoom')}>
             {photo(v)}
             <Expand />
           </button>
-          <div>
+          <div className="productInfo">
             {link('/shops/' + v.s, shops[v.s][L], 'textlink')}
-            <h1>{v.name[L]}</h1>
-            <h2>{money(v.price)}</h2>
-            <p>
-              {materials[v.m][L]} · {size(v)} · {N(v.days)} {T('أيام للتجهيز', 'days to prepare')}
-            </p>
-            <div className="actions">
-              {link(
-                '/products/' + other.id,
-                <>
-                  {T('مقاس آخر', 'Other size')} {size(other)}
-                </>,
-                'soft',
-              )}
-              {planBtn(v)}
-              {buy(v)}
+            <div className="pieceHeading">
+              <h1>{v.name[L]}</h1>
+              <h2 aria-live="polite">{money(v.price)}</h2>
             </div>
-            <div className="actions">
-              <button className={s.saved.includes(v.id) ? 'on' : ''} onClick={() => toggle(s.saved, v.id)}>
+            <p>{materials[v.m][L]} · {N(v.days)} {T('أيام للتجهيز', 'days to prepare')}</p>
+            <fieldset className="pieceSizes">
+              <legend>
+                {T('اختر المقاس', 'Choose size')}
+                <span>{T('العرض × العمق × الارتفاع', 'Width × depth × height')}</span>
+              </legend>
+              <div>
+                {[v, other].sort((a, b) => a.id - b.id).map((option) => {
+                  const selected = option.id === v.id
+                  const href = '/products/' + option.id
+                  return (
+                    <a
+                      key={option.id}
+                      href={href}
+                      aria-current={selected ? 'page' : undefined}
+                      onClick={(event) => {
+                        if (event.ctrlKey || event.metaKey || event.shiftKey) return
+                        event.preventDefault()
+                        if (!selected) nav(href)
+                      }}
+                    >
+                      {size(option)}
+                      <span>
+                        {money(option.price)}
+                        {selected && <Check aria-hidden="true" />}
+                      </span>
+                      {!option.stock && <strong>{sold}</strong>}
+                    </a>
+                  )
+                })}
+              </div>
+            </fieldset>
+            <div className="purchase">
+              {buy(v)}
+              {planBtn(v)}
+            </div>
+            <div className="actions pieceExtras">
+              <button
+                className={s.saved.includes(v.id) ? 'on' : ''}
+                aria-pressed={s.saved.includes(v.id)}
+                onClick={() => toggle(s.saved, v.id, v.name[L])}
+              >
                 <Bookmark />
-                {saveText}
+                {s.saved.includes(v.id) ? T('محفوظ', 'Saved') : saveText}
               </button>
               <button
+                aria-pressed={isCompared}
                 className={isCompared ? 'on' : ''}
                 onClick={() =>
                   isCompared || s.compare.length < 3
@@ -1480,13 +1551,16 @@ function App() {
                 input.value = ''
               }}
             >
-              <input
-                name="collection"
-                required
-                maxLength={40}
-                placeholder={T('اسم المجموعة', 'Collection name')}
-                onChange={(e) => e.target.setCustomValidity('')}
-              />
+              <label>
+                {T('اسم المجموعة', 'Collection name')}
+                <input
+                  name="collection"
+                  dir="auto"
+                  required
+                  maxLength={40}
+                  onChange={(e) => e.target.setCustomValidity('')}
+                />
+              </label>
               <button className="primary">{T('إنشاء وإضافة', 'Create and add')}</button>
             </form>
             {s.collections.map((c) => (
@@ -1496,7 +1570,7 @@ function App() {
                 aria-pressed={c.ids.includes(v.id)}
                 onClick={() => toggle(c.ids, v.id)}
               >
-                {c.name}
+                <bdi>{c.name}</bdi>
                 {c.ids.includes(v.id) ? <Check /> : <Plus />}
               </button>
             ))}
@@ -1676,7 +1750,9 @@ function App() {
               {role === 'buyer' && p.step === 3 && (
                 <div className="actions">
                   <label>
-                    {T('تقييم الشحنة', 'Rate shipment')}{' '}
+                    <span aria-live="polite">
+                      {p.review ? T('تقييمك للشحنة', 'Your rating') : T('تقييم الشحنة', 'Rate shipment')}
+                    </span>{' '}
                     <select
                       value={p.review}
                       onChange={(e) => {
@@ -2094,7 +2170,7 @@ function App() {
             {s.collections.map((c, i) => (
               <details key={c.name} className="collection">
                 <summary>
-                  {c.name} ({N(c.ids.length)})
+                  <bdi>{c.name}</bdi> ({N(c.ids.length)})
                 </summary>
                 {cards(c.ids.map((id) => db[id]).filter(visible))}
                 <button
@@ -2181,6 +2257,7 @@ function App() {
           </nav>
           <div className="tools">
             <span className="demo">{demo}</span>
+            <CloudSlot label={T('الحفظ السحابي', 'Cloud save')} />
             <button
               className="lang"
               onClick={() => {

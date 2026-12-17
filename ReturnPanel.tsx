@@ -195,6 +195,7 @@ export function Returns({ p, order, role, s, seller, commit, money, photo, T, N 
                 <select
                   name="reason"
                   required
+                  aria-describedby={reason < 0 ? 'reason-' + order + '-' + p.s : undefined}
                   value={reason < 0 ? '' : reason}
                   onChange={(e) => why(+e.target.value)}
                 >
@@ -308,6 +309,11 @@ export function Returns({ p, order, role, s, seller, commit, money, photo, T, N 
                 'Refund excludes original shipping. Demo only, no money moves.',
               )}
             </div>
+            {reason < 0 && (
+              <small className="reasonHint" id={'reason-' + order + '-' + p.s}>
+                {T('اختر سبب الإرجاع لتفعيل الإرسال.', 'Choose a return reason to enable submission.')}
+              </small>
+            )}
             <button className="primary" disabled={reason < 0 || !ready}>
               {T('إرسال للمراجعة', 'Submit for review')}
             </button>
@@ -428,6 +434,7 @@ function Review({ T, submit }: { T: Props['T']; submit: (approve: boolean, note:
         {T('سبب القرار', 'Decision reason')}
         <textarea
           name="decision"
+          required
           dir="auto"
           value={note}
           maxLength={160}
