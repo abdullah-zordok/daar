@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script>
       // Start the landing image in parallel with React, using the same responsive source.
-      if (location.pathname === '/' || location.pathname === '/rooms/0') {
+      const room = location.pathname === '/' ? 0 : /^\/rooms\/([0-5])\/?$/.exec(location.pathname)?.[1]
+      if (room != null) {
         const cover = document.createElement('link')
         cover.rel = 'preload'
         cover.as = 'image'
-        cover.imageSrcset = '/small.webp 768w, /room0.webp 1536w'
-        cover.imageSizes = '(max-width: 800px) 100vw, 63vw'
+        const sources = /* room preload */ null
+        cover.imageSrcset = sources.sets[room]
+        cover.imageSizes = sources.sizes
         cover.fetchPriority = 'high'
         document.head.append(cover)
       }

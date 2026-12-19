@@ -6,7 +6,12 @@ import { migrate } from './domain.ts'
 import { ShiftPanel } from './ShiftPanel'
 import { Dimension, GapGauge } from './GapGauge'
 import { gaps, type Side } from './gaps'
-import { RefreshBag, Stages } from './StagePlanner'
+import { RefreshBag, Stages } from './StageEntry'
+import { roomSources } from './roomImages'
+import './bagDelta.css'
+import './stages.css'
+import './delivery.css'
+import './shipping.css'
 // Keep shared selectors in their original cascade even when routes load out of order.
 import './compareDesigns.css'
 import './trial.css'
@@ -112,10 +117,46 @@ let s: State,
 function Photo({ src, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) {
   const [fail, set] = useState(false)
   return fail ? (
-    <button onClick={() => set(false)}>{s.en ? 'Retry' : 'أعد التحميل'}</button>
+    <button
+      className="photoRetry"
+      onClick={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        set(false)
+      }}
+    >
+      {s.en ? 'Retry' : 'أعد التحميل'}
+    </button>
   ) : (
-    <img {...props} src={src} onError={() => set(true)} />
+    <img
+      {...props}
+      src={src}
+      onError={(e) => {
+        const image = e.currentTarget
+        if (image.srcset && image.currentSrc !== image.src) image.removeAttribute('srcset')
+        else set(true)
+      }}
+    />
   )
+}
+// Native lazy images can still start several screens below the viewport.
+// Reserve the same 3:2 space, then let the browser choose a source near the fold.
+function GalleryPhoto(props: React.ImgHTMLAttributes<HTMLImageElement>) {
+  const [near, setNear] = useState(() => !('IntersectionObserver' in window))
+  const slot = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (near) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setNear(true)
+      },
+      { rootMargin: '220px 0px' },
+    )
+    observer.observe(slot.current!)
+    return () => observer.disconnect()
+  }, [near])
+  if (!near) return <span aria-hidden="true" ref={slot} style={{ display: 'block', aspectRatio: '3 / 2' }} />
+  return <Photo loading="lazy" fetchPriority="low" {...props} />
 }
 function Dialog({
   children,
@@ -428,7 +469,7 @@ function App() {
     link(
       '/rooms/' + n,
       <>
-        <Photo loading="lazy" fetchPriority="low" src={'/room' + n + '.webp'} alt={rooms[n][L]} />
+        <GalleryPhoto {...roomSources(n, true)} alt={rooms[n][L]} />
         <div className="row">
           <h3>{rooms[n][L]}</h3>
           {arrow}
@@ -470,15 +511,7 @@ function App() {
                 key={r}
                 fetchPriority="high"
                 onLoad={(event) => { event.currentTarget.dataset.ready = 'true' }}
-                src={'/room' + r + '.webp'}
-                srcSet={
-                  r >= 4
-                    ? '/small' + r + '.webp 768w, /room' + r + '.webp 1536w'
-                    : r
-                      ? undefined
-                      : '/small.webp 768w, /room0.webp 1536w'
-                }
-                sizes="(max-width: 800px) 100vw, 63vw"
+                {...roomSources(r)}
                 alt={rooms[r][L]}
               />
               {list.map(({ u, v, variantId }, i) => (
@@ -629,7 +662,7 @@ function App() {
           </div>
         </section>
         <section className="split">
-          <Photo loading="lazy" fetchPriority="low" src="/workshop.webp" alt={shops[2][L]} />
+          <GalleryPhoto src="/workshop.webp" alt={shops[2][L]} />
           <div>
             <div className="eyebrow">{T('صانع الأسبوع', 'Maker of the week')}</div>
             <h2>{shops[2][L]}</h2>
@@ -1278,11 +1311,11 @@ function App() {
   function shopPage() {
     const goods = db.filter((v) => visible(v) && v.s === id && v.id % 2 === 0)
     const scenes = [...new Set(goods.filter((v) => v.model === undefined).map((v) => Math.floor(v.p / 3)))]
-    const sources = ['/room4.webp', '/room5.webp', '/workshop.webp', '/p14.webp']
+    const source = id < 2 ? roomSources(id + 4) : { src: id === 2 ? '/workshop.webp' : '/p14.webp' }
     return (
       <div className="makerPage" key={id}>
         <div className="story">
-          <Photo src={sources[id]} alt={shops[id][L]} fetchPriority="high" />
+          <Photo {...source} alt={shops[id][L]} fetchPriority="high" />
           <div>
             <div className="eyebrow">
               {T('من ورش دَار', 'DAAR makers')} · {makerNotes[id][0]}
@@ -1354,9 +1387,8 @@ function App() {
             {link(
               '/rooms/5',
               <Photo
-                src="/room5.webp"
-                srcSet="/small5.webp 768w, /room5.webp 1536w"
-                sizes="(max-width:800px) 100vw, 58vw"
+                {...roomSources(5)}
+                sizes="(max-width:800px) 92vw, 58vw"
                 alt={rooms[5][L]}
               />,
             )}

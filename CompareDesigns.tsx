@@ -1,4 +1,4 @@
-import { Stages } from './StagePlanner'
+import { Stages } from './StageEntry'
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowLeftRight, Pencil, TriangleAlert } from 'lucide-react'
 import { box, model, shops, saveDesign, type Plan } from './domain'

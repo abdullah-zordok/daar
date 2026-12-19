@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState, useEffect } from 'react'
+import { useContext, useRef, useState, useEffect } from 'react'
 import { X, Undo2, Check, ShoppingBag } from 'lucide-react'
 import { box, shops, published, saveDesign, type Plan } from './domain'
 import { prepare, estimate, type Phase, type Schedule } from './stages'
@@ -13,7 +13,7 @@ import { DeliveryReview } from './DeliveryReview'
 import { ShippingReview } from './ShippingReview'
 import { PackageCheck, Truck, LockKeyhole, LockKeyholeOpen } from 'lucide-react'
 
-export const RefreshBag = createContext<() => void>(() => {})
+import { RefreshBag } from './StageEntry'
 type Input = Pick<Props, 's' | 'money' | 'T' | 'N'> & {
   index: number
   plan: Plan

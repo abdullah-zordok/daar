@@ -231,6 +231,16 @@ main {
   background: #e8eeeb;
   border-radius: 12px;
 }
+.scene > .photoRetry {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+}
+.scene:has(> .photoRetry) .pin {
+  display: none;
+}
 .scene > img {
   position: absolute;
   inset: 0;
