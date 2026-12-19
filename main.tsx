@@ -9,6 +9,8 @@ import { gaps, type Side } from './gaps'
 import { RefreshBag, Stages } from './StagePlanner'
 import { CompareDesigns } from './CompareDesigns'
 import { Furnish } from './Furnish'
+import { RoomBudget } from './RoomBudget'
+import { boardBag } from './domain'
 
 import { Returns } from './ReturnPanel'
 import { retained, pendingReview } from './returns'
@@ -999,6 +1001,7 @@ function App() {
               {link('/', home, 'soft')}
             </div>
             <div className="budget">
+              {link('/room-budget', T('تجهيز الغرفة حسب الميزانية', 'Room budget planner'), 'textlink')}
               <label>
                 {T('ميزانية القطع (ر.س.)', 'Furniture budget (SAR)')}
                 <input
@@ -2090,6 +2093,7 @@ function App() {
           }}
         />
       )
+    if (page === 'room-budget') return <RoomBudget {...{ s, plan, T, N, money, size, nav, commit }} apply={change} addToBag={async ids => { try { const result = await updateBag(latest => boardBag(latest, ids)); if (!result.applied) return notify(stockError); s.cart = result.latest.cart; nav('/cart') } catch { notify(T('تعذّر حفظ السلة', 'Could not save bag')) } }} canUndo={!!undo.length} undo={() => { const previous = undo.at(-1)!; setPlan(previous.plan); historyList(undo.slice(0, -1)); pick(previous.idx); selectOpening(previous.opening) }} />
     if (page === 'studio') return planner()
     if (page === 'discover') return catalogPage()
     if (page === 'products' && db[id] && visible(db[id])) return product(db[id])
@@ -2305,7 +2309,7 @@ function App() {
           page !== 'boards' &&
           page !== 'designs' && (
             <div className="crumb">
-              {link('/', home)} / {link('/discover', discover)}
+              {link('/', home)} / {page === 'room-budget' ? link('/studio', studio) : link('/discover', discover)}
             </div>
           )}
         <RefreshBag.Provider value={render}>{content()}</RefreshBag.Provider>
