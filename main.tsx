@@ -7,12 +7,12 @@ import { ShiftPanel } from './ShiftPanel'
 import { Dimension, GapGauge } from './GapGauge'
 import { gaps, type Side } from './gaps'
 import { RefreshBag, Stages } from './StagePlanner'
-import { CompareDesigns } from './CompareDesigns'
-import { Furnish } from './Furnish'
-import { RoomBudget } from './RoomBudget'
+// Keep shared selectors in their original cascade even when routes load out of order.
+import './compareDesigns.css'
+import './trial.css'
 import { boardBag } from './domain'
 
-import { Returns } from './ReturnPanel'
+import './unitReturn.css'
 import { retained, pendingReview } from './returns'
 import React, { useState, useReducer, useEffect, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -72,7 +72,7 @@ import {
   type Order,
 } from './domain'
 import { load, save, updateInventory, updateBag } from './store'
-import { Inventory } from './Stocktake'
+import './inventory.css'
 import { applyCounts, countLine, matches } from './inventory'
 import '@fontsource/ibm-plex-sans-arabic/400.css'
 import '@fontsource/ibm-plex-sans-arabic/600.css'
@@ -85,7 +85,27 @@ import { validOpenings, obstructions, blocksDoor } from './domain'
 import { Swap } from './Swap'
 import { PinEditor } from './PinEditor'
 import { NewProduct, Queue, productImage } from './Products'
-const HomePlan = lazy(() => import('./HouseView'))
+
+// Resolve only the direct link alongside local storage. Other screens stay lazy.
+const firstPage = location.pathname.split('/')[1]
+let initialScreen: Promise<void> | undefined
+function screen<P extends object>(page: string, fetchPage: () => Promise<React.ComponentType<P>>) {
+  const loadPage = () => fetchPage().catch(() => function Retry() {
+    return <button onClick={() => location.reload()}>{s.en ? 'Retry' : 'إعادة المحاولة'}</button>
+  })
+  if (page !== firstPage) return lazy(async () => ({ default: await loadPage() }))
+
+  let Page: React.ComponentType<P>
+  initialScreen = loadPage().then(component => { Page = component })
+  return (props: P) => <Page {...props} />
+}
+
+const CompareDesigns = screen('designs', () => import('./CompareDesigns').then(m => m.CompareDesigns))
+const Furnish = screen('boards', () => import('./Furnish').then(m => m.Furnish))
+const RoomBudget = screen('room-budget', () => import('./RoomBudget').then(m => m.RoomBudget))
+const Returns = screen('orders', () => import('./ReturnPanel').then(m => m.Returns))
+const Inventory = screen('inventory', () => import('./Stocktake').then(m => m.Inventory))
+const HomePlan = screen('home-plan', () => import('./HouseView').then(m => m.default))
 const Preview = lazy(() => import('./Preview'))
 let s: State,
   broken = false
@@ -408,7 +428,7 @@ function App() {
     link(
       '/rooms/' + n,
       <>
-        <Photo src={'/room' + n + '.webp'} alt={rooms[n][L]} />
+        <Photo loading="lazy" fetchPriority="low" src={'/room' + n + '.webp'} alt={rooms[n][L]} />
         <div className="row">
           <h3>{rooms[n][L]}</h3>
           {arrow}
@@ -609,7 +629,7 @@ function App() {
           </div>
         </section>
         <section className="split">
-          <Photo src="/workshop.webp" alt={shops[2][L]} />
+          <Photo loading="lazy" fetchPriority="low" src="/workshop.webp" alt={shops[2][L]} />
           <div>
             <div className="eyebrow">{T('صانع الأسبوع', 'Maker of the week')}</div>
             <h2>{shops[2][L]}</h2>
@@ -2096,7 +2116,7 @@ function App() {
           }}
         />
       )
-    if (page === 'home-plan') return <Suspense fallback={<p>…</p>}><HomePlan key={param ?? 'rooms'} {...{s,nav,T,N,money,size}} route={param} adopt={adoptInventory}/></Suspense>
+    if (page === 'home-plan') return <HomePlan key={param ?? 'rooms'} {...{s,nav,T,N,money,size}} route={param} adopt={adoptInventory}/>
     if (page === 'room-budget') return <RoomBudget {...{ s, plan, T, N, money, size, nav, commit }} apply={change} addToBag={async ids => { try { const result = await updateBag(latest => boardBag(latest, ids)); if (!result.applied) return notify(stockError); s.cart = result.latest.cart; nav('/cart') } catch { notify(T('تعذّر حفظ السلة', 'Could not save bag')) } }} canUndo={!!undo.length} undo={() => { const previous = undo.at(-1)!; setPlan(previous.plan); historyList(undo.slice(0, -1)); pick(previous.idx); selectOpening(previous.opening) }} />
     if (page === 'studio') return planner()
     if (page === 'discover') return catalogPage()
@@ -2318,7 +2338,9 @@ function App() {
               {link('/', home)} / {page === 'room-budget' || page === 'home-plan' ? link('/studio', studio) : link('/discover', discover)}
             </div>
           )}
-        <RefreshBag.Provider value={render}>{content()}</RefreshBag.Provider>
+        <RefreshBag.Provider value={render}>
+          <Suspense fallback={<p>…</p>}>{content()}</Suspense>
+        </RefreshBag.Provider>
       </main>
       <footer>
         <div className="wrap row">
@@ -2344,7 +2366,8 @@ load()
     broken = true
     s = initial()
   })
-  .finally(() => {
+  .finally(async () => {
+    await initialScreen
     createRoot(document.getElementById('root')!).render(<App />)
     mountCloud({
       capture: async () => snapshot(migrate((await currentSnapshot()) ?? initial())),

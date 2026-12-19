@@ -3,6 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      // Start the landing image in parallel with React, using the same responsive source.
+      if (location.pathname === '/' || location.pathname === '/rooms/0') {
+        const cover = document.createElement('link')
+        cover.rel = 'preload'
+        cover.as = 'image'
+        cover.imageSrcset = '/small.webp 768w, /room0.webp 1536w'
+        cover.imageSizes = '(max-width: 800px) 100vw, 63vw'
+        cover.fetchPriority = 'high'
+        document.head.append(cover)
+      }
+    </script>
     <title>دَار — DAAR</title>
     <link rel="icon" href="/brand/favicon.svg" />
   </head>

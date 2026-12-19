@@ -129,7 +129,7 @@ try {
         await snap('pin' + width)
       }
       await p.keyboard.press('Escape')
-      await p.waitForSelector('dialog', { state: 'detached' })
+      await p.waitForSelector('dialog:has(> .pad)', { state: 'detached' })
       assert.ok(await pin.evaluate((e) => document.activeElement === e), 'focus')
     }
     for (let i = 0; i < 2; i++) {
@@ -263,7 +263,7 @@ try {
     await btn('Save as')
     await p.locator('[name=title]').fill('Light · ' + width)
     await click('.saveForm button')
-    await p.waitForSelector('dialog', { state: 'detached' })
+    await p.waitForSelector('dialog:has(> .pad)', { state: 'detached' })
     await p.reload()
     await p.locator('.planTitle button').click()
     await p.waitForTimeout(250)
@@ -300,7 +300,7 @@ try {
     await p.locator('[name=ar]').fill('مقعد اختبار')
     await p.locator('[name=en]').fill('Studio chair')
     await p.locator('[name=price1]').fill('172.50')
-    await p.locator('[name=file]').setInputFiles('qa/0.png')
+    await p.locator('[name=file]').setInputFiles('public/p0.webp')
     await check()
     await snap('seller' + width)
     await btn('Submit for review')
