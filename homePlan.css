@@ -1,0 +1,255 @@
+.house {
+  padding-block: 0;
+  border: 0;
+  max-width: 1120px;
+  margin: auto;
+}
+.houseHero,
+.hpRoom {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(20px, 4vw, 64px);
+  align-items: center;
+}
+.houseHero > img {
+  height: clamp(200px, 25vw, 320px);
+  object-fit: cover;
+}
+.houseHero h1 {
+  font-size: clamp(32px, 4vw, 60px);
+  margin: 6px 0 12px;
+}
+.house p {
+  margin: 6px 0 12px;
+}
+.houseSamples,
+.houseTabs,
+.roomsRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.houseSamples button {
+  width: 50px;
+  height: 50px;
+  padding: 2px;
+}
+.houseSamples img {
+  height: 100%;
+}
+.house [aria-pressed='true'],
+.hpPreview {
+  background: var(--pale);
+  border-color: var(--green);
+  color: var(--green);
+}
+.houseTabs {
+  border-bottom: 1px solid var(--line);
+  gap: 18px;
+}
+.houseTabs button {
+  border: none;
+  border-radius: 0;
+  padding: 8px 0;
+}
+.houseTabs [aria-current] {
+  border-bottom: 3px solid var(--green);
+  font-weight: 600;
+  color: var(--green);
+}
+.roomsRow button {
+  border-radius: 40px;
+}
+.houseTotals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--green);
+  color: white;
+  border-radius: 10px;
+  padding: 14px;
+  gap: 10px;
+}
+.houseTotals small {
+  color: white;
+}
+.houseTotals bdi {
+  font-size: 21px;
+}
+.house .hpNote {
+  font-size: 14px;
+}
+.hpPreview,
+.hpConflict {
+  padding: 16px;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.hpConflict {
+  border: 1px solid currentColor;
+}
+.house .hpForm {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+.hpForm label,
+.house .hpChoice {
+  display: grid;
+  flex: 1;
+  min-width: 150px;
+  gap: 4px;
+  font-size: 15px;
+}
+.hpForm input,
+.hpForm select,
+.house select {
+  width: 100%;
+  min-width: 0;
+}
+.hpRoom {
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-block: 20px;
+}
+.houseMap {
+  position: relative;
+  border: 2px solid #50645d;
+  background:
+    linear-gradient(90deg, #edf3f0 1px, transparent 1px), linear-gradient(#edf3f0 1px, transparent 1px);
+  background-size: 5% 5%;
+  margin-block: 12px;
+}
+.houseMap button {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  justify-content: center;
+  background: #d4e2dd;
+}
+.houseMap button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+  z-index: 1;
+}
+.hpPiece {
+  width: 100%;
+  justify-content: space-between;
+  text-align: start;
+  padding: 10px;
+  margin: 6px 0;
+}
+.hpPiece img {
+  height: 58px;
+  width: 58px;
+}
+.hpPiece span {
+  flex: 1;
+}
+.house em {
+  color: var(--red);
+}
+.house bdi {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.house button {
+  overflow-wrap: anywhere;
+}
+.house .actions:empty {
+  display: none;
+}
+.hpMessage {
+  font-weight: 600;
+  color: var(--green);
+}
+@media (max-width: 760px) {
+  .houseHero,
+  .hpRoom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .houseHero > img {
+    height: 152px;
+  }
+  .houseTotals {
+    grid-template-columns: 1fr 1fr;
+  }
+  .houseTotals bdi {
+    font-size: 18px;
+  }
+  .houseHero h1 {
+    margin-block: 0;
+  }
+  .houseSamples button {
+    width: 46px;
+    height: 46px;
+  }
+  .houseTabs {
+    gap: 14px;
+  }
+  .houseTabs button {
+    font-size: 14px;
+  }
+  .house .hpForm label {
+    min-width: 100%;
+  }
+  .hpPiece {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .hpPiece img {
+    width: 45px;
+    height: 45px;
+  }
+}
+.hpMakers {
+  margin-bottom: 16px;
+}
+.hpLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.hpLocate {
+  border: 0;
+  padding: 0;
+  text-align: start;
+  flex: 1;
+  justify-content: flex-start;
+}
+.hpLocate img {
+  height: 58px;
+  width: 58px;
+}
+.hpLine select {
+  width: auto;
+}
+.hpShop,
+.hpReceipt {
+  margin: 20px 0;
+}
+.hpReceipt {
+  padding: 16px;
+  background: var(--pale);
+  border-radius: 10px;
+}
+.hpWarn {
+  color: var(--red);
+}
+.hpReceipt .actions {
+  margin-bottom: 0;
+}
+@media (max-width: 650px) {
+  .hpLocate {
+    flex-basis: 100%;
+  }
+  .hpLine select {
+    flex: 0 1 48%;
+  }
+}

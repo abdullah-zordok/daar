@@ -271,6 +271,9 @@ export function Returns({ p, order, role, s, seller, commit, money, photo, T, N 
               {!ready && (
                 <span>{T('حدّد العدد المطلوب من الوحدات.', 'Select the requested number of units.')}</span>
               )}
+              {ready && s.home?.rooms.map(room => room.slots.some(slot =>
+                selected.some(n => slot.receipt === [order,p.s,line.id,n].join('/'))
+              ) && <div key={room.id}><bdi>{room.name}</bdi> · {T('سيعود الاحتياج إلى خطة البيت بعد استلام المرتجع.','This room’s need reopens once the return is received.')}</div>)}
               {ready && !effects.length && (
                 <span>
                   {T('لن تتغيّر تكلفة التصاميم المحفوظة.', 'Saved design costs will stay the same.')}

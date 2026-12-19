@@ -85,6 +85,7 @@ import { validOpenings, obstructions, blocksDoor } from './domain'
 import { Swap } from './Swap'
 import { PinEditor } from './PinEditor'
 import { NewProduct, Queue, productImage } from './Products'
+const HomePlan = lazy(() => import('./HouseView'))
 const Preview = lazy(() => import('./Preview'))
 let s: State,
   broken = false
@@ -1001,6 +1002,7 @@ function App() {
               {link('/', home, 'soft')}
             </div>
             <div className="budget">
+              {link('/home-plan', T('خطة البيت', 'Home plan'), 'textlink')}
               {link('/room-budget', T('تجهيز الغرفة حسب الميزانية', 'Room budget planner'), 'textlink')}
               <label>
                 {T('ميزانية القطع (ر.س.)', 'Furniture budget (SAR)')}
@@ -1138,6 +1140,7 @@ function App() {
         )}
         {modal === 'library' && (
           <Dialog title={T('تصاميمي', 'My designs')} close={() => show('')}>
+            {link('/home-plan',T('تأثيث البيت','Furnish home'),'textlink')}
             {!s.designs.length && (
               <p>{T('اختر «حفظ باسم» لإضافة أول تصميم.', 'Use Save as to add your first design.')}</p>
             )}
@@ -2093,6 +2096,7 @@ function App() {
           }}
         />
       )
+    if (page === 'home-plan') return <Suspense fallback={<p>…</p>}><HomePlan key={param ?? 'rooms'} {...{s,nav,T,N,money,size}} route={param} adopt={adoptInventory}/></Suspense>
     if (page === 'room-budget') return <RoomBudget {...{ s, plan, T, N, money, size, nav, commit }} apply={change} addToBag={async ids => { try { const result = await updateBag(latest => boardBag(latest, ids)); if (!result.applied) return notify(stockError); s.cart = result.latest.cart; nav('/cart') } catch { notify(T('تعذّر حفظ السلة', 'Could not save bag')) } }} canUndo={!!undo.length} undo={() => { const previous = undo.at(-1)!; setPlan(previous.plan); historyList(undo.slice(0, -1)); pick(previous.idx); selectOpening(previous.opening) }} />
     if (page === 'studio') return planner()
     if (page === 'discover') return catalogPage()
@@ -2138,6 +2142,7 @@ function App() {
         <div className="narrow">
           <h1>{track}</h1>
           {tracking(o)}
+          {link('/home-plan/arrival',T('توزيع القطع على الغرف','Allocate items to rooms'),'textlink')}
           <div className="actions">
             {link('/seller', sim + ' · ' + sellerText, 'textlink')}
             {link('/admin', admin, 'textlink')}
@@ -2148,6 +2153,7 @@ function App() {
       return (
         <>
           <h1>{me}</h1>
+          {link('/home-plan', T('تأثيث البيت','Home plan'), 'boardLink')}
           {link(
             '/boards',
             <>
@@ -2309,7 +2315,7 @@ function App() {
           page !== 'boards' &&
           page !== 'designs' && (
             <div className="crumb">
-              {link('/', home)} / {page === 'room-budget' ? link('/studio', studio) : link('/discover', discover)}
+              {link('/', home)} / {page === 'room-budget' || page === 'home-plan' ? link('/studio', studio) : link('/discover', discover)}
             </div>
           )}
         <RefreshBag.Provider value={render}>{content()}</RefreshBag.Provider>

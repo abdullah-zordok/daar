@@ -3,7 +3,7 @@ import type { State } from './domain'
 import type { Schedule, Phase } from './stages'
 
 export type Link = { key: string; previous: Exclude<Phase, 'owned'> }
-export function deliveries(s: State, index: number) {
+export function deliveries(s: State, index: number | 'home') {
   const used = new Map<string, string>()
   s.designs.forEach((design, i) => {
     if (i !== index)
@@ -11,6 +11,16 @@ export function deliveries(s: State, index: number) {
         if (link) used.set(link.key, design.name)
       })
   })
+  // -1 is the working plan. Only the home allocator may inspect its own assignments.
+  if (index !== 'home') {
+    const own = s.designs[index]?.schedule?.links
+    for (const room of s.home?.rooms ?? []) {
+      room.slots.forEach((slot) => {
+        if (slot.receipt && !own?.some((link) => link?.key === slot.receipt))
+          used.set(slot.receipt, room.name)
+      })
+    }
+  }
   return s.orders.flatMap((order) =>
     order.parts.flatMap((part) =>
       part.lines.flatMap((v) => {

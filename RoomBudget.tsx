@@ -36,6 +36,7 @@ export function RoomBudget({
       <p>
         {N(plan.w)} × {N(plan.d)} {T("سم · أسعار تجريبية", "cm · demo prices")}
       </p>
+      <button onClick={() => nav("/home-plan")}>{T("تأثيث البيت", "Furnish home")}</button>
       <div className="budget">
         <label>
           {T("ميزانية الأثاث (ر.س.)", "Furniture budget (SAR)")}

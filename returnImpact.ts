@@ -26,5 +26,11 @@ export function returnImpact(s: State, order: number, p: Shipment, id: number, s
       },
     ]
   })
+  for (const room of s.home?.rooms ?? []) {
+    room.slots.forEach((slot, i) => {
+      const n = units.find((n) => slot.receipt === [order, p.s, id, n].join('/'))
+      if (n) targets.set(n, { name: room.name, piece: i + 1 })
+    })
+  }
   return { units, targets, designs }
 }

@@ -182,7 +182,7 @@ export function initial() {
     photos: {} as Record<number, string>,
   }
 }
-export type State = ReturnType<typeof initial>
+export type State = ReturnType<typeof initial> & {home?: import('./homePlan').House}
 export function confirmOrder(state: State) {
   const parts = quote(state.cart, state.db, state.stores, state.coupon)
   if (!parts.length || parts.some((p) => !p.available || p.lines.some((v) => !published(state, v))))

@@ -146,14 +146,14 @@ export function currentSnapshot() {
 }
 
 // Read, validate and write under the same IndexedDB lock across tabs.
-export function updateBag(change: (latest: State) => boolean) {
-  return transact(change)
+export function updateBag(change: (latest: State) => boolean, homeWrite = false) {
+  return transact(change,homeWrite,homeWrite)
 }
 // Callers of this operation adopt the entire returned snapshot, including on conflict.
 export function updateInventory(change: (latest: State) => boolean) {
   return transact(change, true)
 }
-function transact(change: (latest: State) => boolean, adopt = false) {
+function transact(change: (latest: State) => boolean, adopt = false, homeWrite = false) {
   return new Promise<{ latest: State; applied: boolean }>((resolve, reject) => {
     if (!writable) {
       reject()
@@ -172,12 +172,12 @@ function transact(change: (latest: State) => boolean, adopt = false) {
         const previous = stockKey(latest)
         const applied = change(latest)
         if (applied) {
-          if (stockKey(latest) !== previous) token = guardStock(store, token, true)
+          if (homeWrite || stockKey(latest) !== previous) token = guardStock(store, token, true)
           store.put(latest, 1)
           tx.commit()
         }
         tx.oncomplete = () => {
-          if (adopt) {
+          if (adopt && (!homeWrite || applied)) {
             epoch = token
             expectedStock = stockKey(latest)
           }

@@ -1,3 +1,4 @@
+import './home.test.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, confirmOrder, quote, sum, empty, fit, overlap } from '../domain.ts'
