@@ -1,0 +1,353 @@
+.packing {
+  max-width: 1100px;
+  margin: auto;
+}
+.packTop,
+.packActions,
+.packRoomTitle,
+.packSummary,
+.packComplete,
+.packIssue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.packTop button,
+.packActions button,
+.packComplete {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.packTop button:first-child {
+  border: 0;
+  color: var(--green);
+  padding-inline: 0;
+  font-weight: 600;
+}
+.packHero {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  overflow: hidden;
+  align-items: stretch;
+  margin-top: 14px;
+  border-radius: 14px;
+  background: var(--green);
+  color: white;
+}
+.packHero > div {
+  padding: clamp(20px, 3.5vw, 46px);
+  align-self: center;
+}
+.packHero img {
+  height: 100%;
+  min-height: 0;
+  max-height: 260px;
+  border-radius: 0;
+}
+.packHero h1,
+.packEmpty h1 {
+  font-size: clamp(32px, 3.4vw, 54px);
+  margin: 0 0 14px;
+  line-height: 1.28;
+}
+.packSummary {
+  justify-content: flex-start;
+  gap: 6px;
+  font-size: 18px;
+}
+.packSummary > span:last-child {
+  margin-inline-start: auto;
+}
+.packRatio {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.packing progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  --track: var(--pale);
+  --fill: var(--green);
+  background: var(--track);
+  color: var(--fill);
+}
+.packHero progress {
+  --track: #40796c;
+  --fill: white;
+  height: 8px;
+}
+.packing progress::-webkit-progress-bar {
+  background: var(--track);
+}
+.packing progress::-webkit-progress-value {
+  background: var(--fill);
+}
+.packing progress::-moz-progress-bar {
+  background: var(--fill);
+}
+.packNote {
+  margin: 14px 0 22px;
+  color: #43574f;
+}
+.packActions button[aria-pressed='true'] {
+  color: var(--green);
+  background: var(--pale);
+  border-color: var(--green);
+}
+.packActions button > span,
+.packMark {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #69857b;
+  border-radius: 5px;
+}
+.packActions button[aria-pressed='true'] > span,
+.isDone .packMark {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.packing .packMark svg,
+.packActions button span svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.6;
+}
+.packIssue,
+.packNotice {
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: var(--pale);
+}
+.packing [role='alert'] {
+  color: var(--red);
+}
+.packRooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+  margin: 20px 0 38px;
+}
+.packRoom {
+  margin: 0;
+  padding: 20px 22px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.packRoomTitle h2 {
+  font-size: 25px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.packRoomTitle .packRatio {
+  color: var(--green);
+}
+.packRoom progress {
+  margin: 10px 0;
+}
+.packItem {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  padding-block: 13px;
+  min-height: 72px;
+  overflow-wrap: anywhere;
+}
+.packItem + .packItem {
+  border-top: 1px solid var(--line);
+}
+.packItem img {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+}
+.packItem input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+.packItem:has(input:focus-visible) {
+  outline: 3px solid #147aab;
+  outline-offset: 1px;
+}
+.packItem strong {
+  font-weight: 600;
+  font-size: 17px;
+}
+.packItem small {
+  display: block;
+  color: #53615c;
+  font-size: 14px;
+}
+.packItem .packMark {
+  margin-inline-start: auto;
+  width: 26px;
+  height: 26px;
+}
+.packItem:hover .packMark {
+  border-color: var(--green);
+}
+.packItem.isDone strong {
+  color: var(--green);
+}
+.packComplete {
+  justify-content: flex-start;
+  color: var(--green);
+  margin: 16px 0;
+}
+.onlyRemaining .packItem.isDone {
+  display: none;
+}
+.packEmpty {
+  padding: 70px 0;
+  text-align: center;
+}
+.packEmpty > svg {
+  width: 64px;
+  height: 64px;
+  color: var(--green);
+  margin-bottom: 20px;
+}
+@media (max-width: 850px) {
+  .packRooms {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .packRoom {
+    padding: 16px 16px 4px;
+  }
+}
+@media (max-width: 600px) {
+  .packHero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .packHero img {
+    grid-row: 1;
+    height: 112px;
+  }
+  .packHero h1 {
+    font-size: 31px;
+    margin-bottom: 8px;
+  }
+  .packHero > div {
+    padding: 16px;
+  }
+  .packSummary {
+    font-size: 15px;
+  }
+  .packNote {
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .packTop button,
+  .packActions button {
+    font-size: 15px;
+    padding-inline: 10px;
+  }
+  .packRooms {
+    margin-top: 14px;
+  }
+  .packItem {
+    gap: 10px;
+    padding-block: 10px;
+  }
+  .packItem img {
+    width: 52px;
+    height: 52px;
+  }
+  .packRoomTitle h2 {
+    font-size: 22px;
+  }
+}
+@media print {
+  body:has(.packing)
+    :is(
+      header,
+      footer,
+      .crumb,
+      #labs-cloud,
+      .packTop,
+      .packHero img,
+      .packNote,
+      .packActions,
+      .packNotice,
+      .packComplete,
+      .packItem img,
+      progress
+    ) {
+    display: none !important;
+  }
+  body:has(.packing) main {
+    padding: 0;
+    width: 100%;
+  }
+  .packing .packHero {
+    display: block;
+    border-radius: 0;
+    background: white;
+    color: black;
+    margin: 0;
+    border-bottom: 2px solid;
+  }
+  .packHero > div {
+    padding: 0 0 10px;
+  }
+  .packing .packHero h1 {
+    font-size: 26px;
+  }
+  .packRooms {
+    display: block;
+    margin: 0;
+  }
+  .packRoom {
+    border: none;
+    padding: 0;
+    margin: 15px 0;
+    break-inside: avoid;
+  }
+  .packRoomTitle {
+    break-after: avoid;
+  }
+  .packing .packItem {
+    display: flex !important;
+    padding: 6px 0;
+    min-height: 0;
+    break-inside: avoid;
+    outline: 0 !important;
+  }
+  .packItem strong {
+    font-size: 14px;
+  }
+  .packItem small {
+    display: inline;
+    margin-inline-start: 12px;
+  }
+  .packing .packMark {
+    width: 18px;
+    height: 18px;
+    color: black;
+    background: white;
+    border-color: black;
+  }
+}

@@ -88,12 +88,12 @@ import './readability.css'
 import { OpeningLayer, OpeningTools, OpeningEdit, Clearance, openingLabel } from './Openings'
 import { validOpenings, obstructions, blocksDoor } from './domain'
 import { Swap } from './Swap'
-import { PinEditor } from './PinEditor'
-import { NewProduct, Queue, productImage } from './Products'
+import { productImage } from './productImage'
 
 // Resolve only the direct link alongside local storage. Other screens stay lazy.
-const firstPage = location.pathname.split('/')[1]
-let initialScreen: Promise<void> | undefined
+const [, rootPage, subpage] = location.pathname.split('/')
+const firstPage = rootPage === 'home-plan' && subpage === 'packing' ? 'home-plan/packing' : rootPage
+const initialScreens: Promise<void>[] = []
 function screen<P extends object>(page: string, fetchPage: () => Promise<React.ComponentType<P>>) {
   const loadPage = () => fetchPage().catch(() => function Retry() {
     return <button onClick={() => location.reload()}>{s.en ? 'Retry' : 'إعادة المحاولة'}</button>
@@ -101,7 +101,7 @@ function screen<P extends object>(page: string, fetchPage: () => Promise<React.C
   if (page !== firstPage) return lazy(async () => ({ default: await loadPage() }))
 
   let Page: React.ComponentType<P>
-  initialScreen = loadPage().then(component => { Page = component })
+  initialScreens.push(loadPage().then(component => { Page = component }))
   return (props: P) => <Page {...props} />
 }
 
@@ -110,6 +110,10 @@ const Furnish = screen('boards', () => import('./Furnish').then(m => m.Furnish))
 const RoomBudget = screen('room-budget', () => import('./RoomBudget').then(m => m.RoomBudget))
 const Returns = screen('orders', () => import('./ReturnPanel').then(m => m.Returns))
 const Inventory = screen('inventory', () => import('./Stocktake').then(m => m.Inventory))
+const NewProduct = screen('seller', () => import('./Products').then(m => m.NewProduct))
+const Queue = screen('admin', () => import('./Products').then(m => m.Queue))
+const PinEditor = screen('admin', () => import('./PinEditor').then(m => m.PinEditor))
+const Packing = screen('home-plan/packing', () => import('./PackingView').then(m => m.Packing))
 const HomePlan = screen('home-plan', () => import('./HouseView').then(m => m.default))
 const Preview = lazy(() => import('./Preview'))
 let s: State,
@@ -2148,6 +2152,7 @@ function App() {
           }}
         />
       )
+    if (page === 'home-plan' && param === 'packing') return <Packing key={s.home?.id} {...{s,nav,T,N,size}} />
     if (page === 'home-plan') return <HomePlan key={param ?? 'rooms'} {...{s,nav,T,N,money,size}} route={param} adopt={adoptInventory}/>
     if (page === 'room-budget') return <RoomBudget {...{ s, plan, T, N, money, size, nav, commit }} apply={change} addToBag={async ids => { try { const result = await updateBag(latest => boardBag(latest, ids)); if (!result.applied) return notify(stockError); s.cart = result.latest.cart; nav('/cart') } catch { notify(T('تعذّر حفظ السلة', 'Could not save bag')) } }} canUndo={!!undo.length} undo={() => { const previous = undo.at(-1)!; setPlan(previous.plan); historyList(undo.slice(0, -1)); pick(previous.idx); selectOpening(previous.opening) }} />
     if (page === 'studio') return planner()
@@ -2399,7 +2404,7 @@ load()
     s = initial()
   })
   .finally(async () => {
-    await initialScreen
+    await Promise.all(initialScreens)
     createRoot(document.getElementById('root')!).render(<App />)
     mountCloud({
       capture: async () => snapshot(migrate((await currentSnapshot()) ?? initial())),

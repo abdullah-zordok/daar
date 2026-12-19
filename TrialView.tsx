@@ -26,7 +26,7 @@ import {
   type TrialRow,
 } from './trial'
 import { OpeningLayer, openingLabel } from './Openings'
-import { productImage } from './Products'
+import { productImage } from './productImage'
 import type { Props } from './Furnish'
 import './trial.css'
 

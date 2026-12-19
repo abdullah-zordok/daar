@@ -5,7 +5,7 @@ import { box, model, shops, saveDesign, type Plan } from './domain'
 import type { Props } from './Furnish'
 import { OpeningLayer } from './Openings'
 import { save } from './store'
-import { productImage } from './Products'
+import { productImage } from './productImage'
 import { comparePlans } from './comparePlans'
 import './compareDesigns.css'
 

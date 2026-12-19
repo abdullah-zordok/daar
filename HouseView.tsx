@@ -20,6 +20,7 @@ import {
   type House,
   type Room,
 } from './homePlan'
+import { roomSources } from './roomImages'
 import './homePlan.css'
 
 type Tools = Pick<Props, 's' | 'T' | 'N' | 'money' | 'size' | 'nav'> & {
@@ -179,18 +180,14 @@ export default function HomePlan({ s, T, N, money, size, nav, route, adopt }: To
     ['', T('الغرف', 'Rooms')],
     ['purchases', T('المشتريات', 'Purchases')],
     ['arrival', T('الاستلام', 'Arrival')],
+    ['packing', T('قائمة الانتقال', 'Moving checklist')],
   ]
   return (
     <section className="house">
       <div className="houseHero">
         <img
-          src={'/room' + image + '.webp'}
-          srcSet={
-            image === 0 || image >= 4
-              ? '/small' + (image || '') + '.webp 768w, /room' + image + '.webp 1536w'
-              : undefined
-          }
-          sizes="(max-width: 760px) 100vw, 560px"
+          {...roomSources(image)}
+          sizes="(max-width: 760px) 92vw, 560px"
           alt={item?.v.name[lang] ?? T('ركن القراءة', 'Reading nook')}
         />
         <div>
@@ -226,6 +223,7 @@ export default function HomePlan({ s, T, N, money, size, nav, route, adopt }: To
         {tabs.map(([path, title]) => (
           <button
             key={path}
+            className={path === 'packing' ? 'hpPacking' : undefined}
             disabled={!!draft || busy || !!review}
             aria-current={(route ?? '') === path ? 'page' : undefined}
             onClick={() => nav('/home-plan' + (path ? '/' + path : ''))}
@@ -247,6 +245,7 @@ export default function HomePlan({ s, T, N, money, size, nav, route, adopt }: To
             }}
           >
             <bdi>{r.name}</bdi>
+            <span className="hpRoomCount" aria-label={T('عدد القطع', 'Pieces')}>{N(r.slots.length)}</span>
           </button>
         ))}
         {!route && !!h.rooms.length && !draft && (

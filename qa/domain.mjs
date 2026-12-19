@@ -1,3 +1,4 @@
+import './packing.test.mjs'
 import './home.test.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

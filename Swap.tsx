@@ -3,7 +3,7 @@ import { Check, TriangleAlert, ArrowLeftRight } from 'lucide-react'
 import { box, replacements, estimate, shops, type Item, type State, type Plan } from './domain'
 import { OpeningLayer } from './Openings'
 import { obstructions } from './domain'
-import { productImage } from './Products'
+import { productImage } from './productImage'
 type Props = {
   state: State
   plan: Plan

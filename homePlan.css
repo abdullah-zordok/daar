@@ -253,3 +253,30 @@
     flex: 0 1 48%;
   }
 }
+
+.houseTabs .hpPacking {
+  margin-inline-start: auto;
+  color: var(--green);
+  font-weight: 600;
+}
+.hpRoomCount {
+  min-width: 24px;
+  padding-inline: 5px;
+  border-radius: 20px;
+  background: var(--pale);
+  color: var(--green);
+  font-size: 14px;
+}
+.roomsRow [aria-pressed='true'] .hpRoomCount {
+  background: var(--green);
+  color: white;
+}
+@media (max-width: 520px) {
+  .house .houseTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+  .houseTabs button { justify-content: center; }
+  .houseTabs .hpPacking { margin: 0; background: var(--pale); border-radius: 7px; }
+}

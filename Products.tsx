@@ -1,13 +1,7 @@
 import React, { useState } from 'react'
 import { catalog, materials, shops, model, submitProduct, review, type State, type Item } from './domain'
 import { Plus } from 'lucide-react'
-const urls = new WeakMap<Blob, string>()
-export function productImage(s: State, v: Item) {
-  const file = s.reviews[v.p]?.image
-  if (!file) return '/p' + model(v) + '.webp'
-  if (!urls.has(file)) urls.set(file, URL.createObjectURL(file))
-  return urls.get(file)!
-}
+import { productImage } from './productImage'
 async function resize(file: File) {
   if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024)
     throw Error()

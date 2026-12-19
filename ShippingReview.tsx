@@ -5,7 +5,7 @@ import type { Props } from './Furnish'
 import type { Schedule } from './stages'
 import { currentSnapshot } from './store'
 import { confirmShipment, marketKey, recommended, shipmentOptions, type Destination } from './shipping'
-import { productImage } from './Products'
+import { productImage } from './productImage'
 import './shipping.css'
 
 type Input = Pick<Props, 's' | 'money' | 'T' | 'N'> & {

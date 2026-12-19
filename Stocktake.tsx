@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { type State, shops } from './domain'
-import { productImage } from './Products'
+import { productImage } from './productImage'
 import { actual, applyCounts, countLine, matches } from './inventory'
 import { updateInventory } from './store'
 import './inventory.css'

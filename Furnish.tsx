@@ -25,7 +25,7 @@ import {
   type Furnishing,
 } from './domain'
 import { Trial } from './TrialView'
-import { productImage } from './Products'
+import { productImage } from './productImage'
 
 export type Props = {
   editCopy: (plan: Plan) => void
