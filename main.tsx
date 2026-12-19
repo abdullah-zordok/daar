@@ -1,11 +1,10 @@
-import { suggest, opposite } from './shift'
+import type { Side } from './gaps'
+import type { StudioTools } from './StudioKit'
+import './gaps.css'
 import { mountCloud } from './cloud/client.ts'
 import { snapshot } from './snapshot.ts'
 import { currentSnapshot, replaceLocal } from './store.ts'
 import { migrate } from './domain.ts'
-import { ShiftPanel } from './ShiftPanel'
-import { Dimension, GapGauge } from './GapGauge'
-import { gaps, type Side } from './gaps'
 import { RefreshBag, Stages } from './StageEntry'
 import { roomSources } from './roomImages'
 import './bagDelta.css'
@@ -85,9 +84,7 @@ import '@fontsource/noto-naskh-arabic/700.css'
 import './style.css'
 import './furnish.css'
 import './readability.css'
-import { OpeningLayer, OpeningTools, OpeningEdit, Clearance, openingLabel } from './Openings'
 import { validOpenings, obstructions, blocksDoor } from './domain'
-import { Swap } from './Swap'
 import { productImage } from './productImage'
 
 // Resolve only the direct link alongside local storage. Other screens stay lazy.
@@ -114,6 +111,8 @@ const NewProduct = screen('seller', () => import('./Products').then(m => m.NewPr
 const Queue = screen('admin', () => import('./Products').then(m => m.Queue))
 const PinEditor = screen('admin', () => import('./PinEditor').then(m => m.PinEditor))
 const Packing = screen('home-plan/packing', () => import('./PackingView').then(m => m.Packing))
+const Studio = screen('studio', () => import('./StudioKit').then(m => m.StudioKit))
+const EntryCheck = screen('entry-check', () => import('./EntryCheckView').then(m => m.EntryCheck))
 const HomePlan = screen('home-plan', () => import('./HouseView').then(m => m.default))
 const Preview = lazy(() => import('./Preview'))
 let s: State,
@@ -212,7 +211,7 @@ function Dialog({
 // Keep the shared toolbar mounted once, outside the scrolling product grid.
 function CloudSlot({ label }: { label: string }) {
   const slot = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
+  React.useLayoutEffect(() => {
     const host = document.getElementById('labs-cloud')
     const launch = host?.shadowRoot?.getElementById('launch')
     if (!host || !launch || !slot.current) return
@@ -258,15 +257,15 @@ function App() {
   const en = s.en,
     L = +en,
     T = (ar: string, english: string) => (en ? english : ar),
-    N = (n: number) => n.toLocaleString(en ? 'en-US' : 'ar-SA'),
+    formats = React.useMemo(() => {
+      const locale = en ? 'en-US' : 'ar-SA'
+      const sar = (minimumFractionDigits: number) =>
+        new Intl.NumberFormat(locale, { style: 'currency', currency: 'SAR', minimumFractionDigits })
+      return { number: new Intl.NumberFormat(locale), whole: sar(0), fraction: sar(2) }
+    }, [en]),
+    N = formats.number.format,
     money = (n: number) => (
-      <bdi>
-        {(n / 100).toLocaleString(en ? 'en-US' : 'ar-SA', {
-          style: 'currency',
-          currency: 'SAR',
-          minimumFractionDigits: n % 100 ? 2 : 0,
-        })}
-      </bdi>
+      <bdi>{(n % 100 ? formats.fraction : formats.whole).format(n / 100)}</bdi>
     ),
     cm = T('سم', 'cm'),
     size = (v: Item) => (
@@ -701,7 +700,10 @@ function App() {
     )
   }
 
-  function planner() {
+  function planner({
+    suggest, opposite, ShiftPanel, Dimension, GapGauge, gaps,
+    OpeningLayer, OpeningTools, OpeningEdit, Clearance, openingLabel, Swap,
+  }: StudioTools) {
     const t = plan.items[idx],
       selected = t && db[t.id],
       items = plan.items.map((t) => db[t.id])
@@ -2152,10 +2154,11 @@ function App() {
           }}
         />
       )
+    if (page === 'entry-check') return <EntryCheck key={s.home?.id} {...{ s, nav, T, N, size }} />
     if (page === 'home-plan' && param === 'packing') return <Packing key={s.home?.id} {...{s,nav,T,N,size}} />
     if (page === 'home-plan') return <HomePlan key={param ?? 'rooms'} {...{s,nav,T,N,money,size}} route={param} adopt={adoptInventory}/>
     if (page === 'room-budget') return <RoomBudget {...{ s, plan, T, N, money, size, nav, commit }} apply={change} addToBag={async ids => { try { const result = await updateBag(latest => boardBag(latest, ids)); if (!result.applied) return notify(stockError); s.cart = result.latest.cart; nav('/cart') } catch { notify(T('تعذّر حفظ السلة', 'Could not save bag')) } }} canUndo={!!undo.length} undo={() => { const previous = undo.at(-1)!; setPlan(previous.plan); historyList(undo.slice(0, -1)); pick(previous.idx); selectOpening(previous.opening) }} />
-    if (page === 'studio') return planner()
+    if (page === 'studio') return <Studio render={planner} />
     if (page === 'discover') return catalogPage()
     if (page === 'products' && db[id] && visible(db[id])) return product(db[id])
     if (page === 'shops' && shops[id] && stores[id].visible) return shopPage()
@@ -2372,7 +2375,7 @@ function App() {
           page !== 'boards' &&
           page !== 'designs' && (
             <div className="crumb">
-              {link('/', home)} / {page === 'room-budget' || page === 'home-plan' ? link('/studio', studio) : link('/discover', discover)}
+              {link('/', home)} / {page === 'entry-check' ? link('/home-plan', T('خطة البيت','Home plan')) : page === 'room-budget' || page === 'home-plan' ? link('/studio', studio) : link('/discover', discover)}
             </div>
           )}
         <RefreshBag.Provider value={render}>
@@ -2404,6 +2407,8 @@ load()
     s = initial()
   })
   .finally(async () => {
+    // Resolve body text for the saved language while the first view is prepared.
+    document.fonts?.load('400 16px "IBM Plex Sans Arabic"', s.en ? 'DAAR' : 'دَار').catch(() => {})
     await Promise.all(initialScreens)
     createRoot(document.getElementById('root')!).render(<App />)
     mountCloud({

@@ -1,3 +1,4 @@
+import './entry.test.mjs'
 import './packing.test.mjs'
 import './home.test.mjs'
 import { test } from 'node:test'

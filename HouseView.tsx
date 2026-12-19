@@ -231,6 +231,16 @@ export default function HomePlan({ s, T, N, money, size, nav, route, adopt }: To
             {title}
           </button>
         ))}
+        <button
+          className="hpEntry"
+          disabled={!!draft || busy || !!review}
+          onClick={() => {
+            nav('/entry-check')
+            history.replaceState({ ...history.state, entryRoom: room?.id }, '')
+          }}
+        >
+          {T('فحص المداخل', 'Entry check')}
+        </button>
       </div>
       <div className="actions roomsRow">
         {view.rooms.map((r) => (
