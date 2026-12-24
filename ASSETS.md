@@ -23,3 +23,15 @@
 ## صور الغلاف والمعرض
 
 تُشتق ملفات `public/scene-*-480.webp` و`public/scene-*-1152.webp` محليًا من صور الغرف الأصلية المرفقة بالنسخة نفسها، دون قص أو تغيير مواضع النقاط. يشغّل `node qa/room-sizes.mjs` عملية التصغير باستخدام Sharp. المقاس 1152 مخصص للغرف 0 و4 و5 ذات المصدر الأكبر. تظل الصور الأصلية متاحة لعرض التفاصيل والتكبير.
+
+## الغرفة ثلاثية الأبعاد
+
+مجسمات القطع كلها مبنية هندسيًا داخل `furniture.ts` بالاستناد إلى صور القطع وبمقاسات الكتالوج نفسها. الغرفة والإضاءة وأقمشة التضليع والبوكليه وضوء النافذة تُولّد داخل `roomScene.ts` و`furniture.ts`. لا توجد ملفات نماذج خارجية. شجرة الزيتون في الحوض للعرض فقط ولا تدخل ضمن مقاس القطعة.
+
+ثلاث خامات صغيرة في `public/room3d` مشتقة من Poly Haven برخصة CC0 1.0 (https://polyhaven.com/license)، حُوّلت إلى تدرج رمادي بمقاس 512 بكسل عبر `qa/textures.mjs`:
+
+- `walnut.webp` من Walnut Veneer: https://polyhaven.com/a/walnut_veneer
+- `concrete.webp` من Brushed Concrete: https://polyhaven.com/a/brushed_concrete
+- `planks.webp` من Wood Floor: https://polyhaven.com/a/wood_floor
+
+بيئة الإضاءة RoomEnvironment وأدوات الهندسة من أمثلة Three.js برخصة MIT.
