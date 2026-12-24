@@ -23,6 +23,8 @@ try {
       })
       const p = await context.newPage()
       p.setDefaultTimeout(4500)
+      // Show the planner tools that are folded away by default.
+      await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
       p.on('pageerror', (e) => errors.push(e.message))
       const url = 'http://127.0.0.1:5711/'
       const tag = (en ? 'en' : 'ar') + width
@@ -127,7 +129,7 @@ try {
       if (width === 390) {
         await p.selectOption('[name=design]', '3')
         await tap('.hpForm .primary')
-        if (en) assert.match((await p.locator('.hpPreview').innerText()).replace(/\s+/g, ' '), /375.*380/)
+        if (en) assert.match((await p.locator('.hpPreview').innerText()).replace(/\s+/g, ' '), /3,965.*4,005/)
         await shot('price', '.hpPreview')
         await apply()
         await tap('.hpUndo')
@@ -197,6 +199,7 @@ try {
       await tap('.hpReceipt .actions button:last-child')
       await tap('main .primary.wide')
       await p.waitForURL('**/checkout')
+      await p.selectOption('[name=city]', '0')
       await tap('main .primary.wide')
       await p.waitForURL('**/success/1001')
       await go('seller', '.shipment')

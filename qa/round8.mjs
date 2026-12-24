@@ -40,7 +40,7 @@ export async function round8({ p, width, go, check, click }) {
       for (const key of [name + '-' + tag, alias].filter(Boolean))
         await p.screenshot({ path: path.join(dir, key + '.png') })
     }
-    await go('/')
+    await go('/rooms/0')
     const s = initial()
     s.en = en
     s.cart = { '1-2': 1 }
@@ -177,7 +177,7 @@ export async function round8({ p, width, go, check, click }) {
     await sides.first().locator('select').selectOption('2')
     if (mobile) await tabs.nth(1).tap()
     await sides.nth(1).locator('select').selectOption('1')
-    assert.ok((await row(0).innerText()).includes(en ? '127' : '١٢٧'))
+    assert.ok((await row(0).innerText()).includes(en ? '1,297' : '١٬٢٩٧'))
     await check()
     console.log('Round 8', tag, 'OK')
   }

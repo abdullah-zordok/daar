@@ -37,6 +37,8 @@ try {
       p.screenshot = () => capture()
     }
     p.setDefaultTimeout(12000)
+    // Show the planner tools that are folded away by default.
+    await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
@@ -62,7 +64,7 @@ try {
       await check()
       await snap(name)
     }
-    await go('/')
+    await go('/rooms/0')
 
     for (const i of [0, 1]) {
       await p.locator('.pin').nth(i).click()
@@ -85,7 +87,7 @@ try {
     const piece = (i) => p.locator('.stSvg [role=button]').nth(i)
     await piece(2).tap()
     await click('.stPicker .later')
-    await p.fill('.stBudget input', '230')
+    await p.fill('.stBudget input', '1855')
     await click('.stSave')
     await p.waitForFunction(() => document.querySelector('.stMsg')?.textContent.includes('حُفظت'))
     if (mode === 'before') {
@@ -146,8 +148,8 @@ try {
       assert.ok(await disabled())
       if (mode === 'edge') await shot('edge', '.shipReview')
       if (mode === 'final') {
-        assert.match(await loc('.shipBlock span').innerText(), /٣٧٠/)
-        assert.match(await p.locator('.shipSaving strong').last().innerText(), /١٤٥/)
+        assert.match(await loc('.shipBlock span').innerText(), /٣٬٢٩٠/)
+        assert.match(await p.locator('.shipSaving strong').last().innerText(), /١٬٤٤٠/)
         if (width === 360) await shot('budget360', '.shipReview')
       }
       await click('.shipBlock button')
@@ -194,7 +196,7 @@ try {
       if (mode === 'final' && width === 1440) await shot('after', '.stMap')
       await click('.stUndo')
       assert.equal(await p.locator('.stSvg [role=button].later').count(), 1)
-      await p.fill('.stBudget input', '370')
+      await p.fill('.stBudget input', '3290')
       await review()
       await click('.ship-now')
       assert.ok(!(await disabled()))

@@ -38,6 +38,8 @@ try {
       p.screenshot = () => capture()
     }
     p.setDefaultTimeout(12000)
+    // Show the planner tools that are folded away by default.
+    await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
@@ -63,7 +65,7 @@ try {
       await check()
       await snap(name)
     }
-    await go('/')
+    await go('/rooms/0')
 
     for (const i of [0, 1]) {
       await p.locator('.pin').nth(i).click()
@@ -99,9 +101,10 @@ try {
     }
     for (const id of [0, 6]) {
       await go('/products/' + id)
-      await click('.split .actions button.primary')
-      await p.waitForURL('**/cart')
+      await btn('أضف للسلة')
+      await p.waitForSelector('[role=status] a[href="/cart"]')
     }
+    await go('/cart')
     await p.check('.narrow input[type=checkbox]')
     const total = () => loc('main h2.row bdi').innerText()
     console.log('current', await total())
@@ -160,13 +163,13 @@ try {
             .match(/[0-9]+(?:\.[0-9]+)?/)[0],
         )
       const checkPrice = async () => {
-        assert.equal(await readMoney('.deltaTotal'), 897.7)
-        assert.equal(await readMoney('.deltaIncrease'), 210.38)
+        assert.equal(await readMoney('.deltaTotal'), 4008.7)
+        assert.equal(await readMoney('.deltaIncrease'), 585.38)
       }
       assert.ok(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches))
       await checkPrice()
       await loc('.simulate').tap()
-      assert.equal(await readMoney('.deltaIncrease'), 235.03)
+      assert.equal(await readMoney('.deltaIncrease'), 610.03)
       assert.ok(await loc('.stAdd').isDisabled())
       assert.deepEqual(await state(), initial)
       await loc('.actual').press('Space')
@@ -198,7 +201,7 @@ try {
         await toggle.uncheck()
         await attempt()
         assert.equal((await state()).coupon, false)
-        assert.equal(await readMoney('.deltaIncrease'), 235.03)
+        assert.equal(await readMoney('.deltaIncrease'), 610.03)
         if (mode === 'edge') await shot('edge', '.delta')
         if (mode === 'final' && width === 360) {
           await shot('conflict', '.delta')

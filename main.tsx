@@ -20,6 +20,7 @@ import './unitReturn.css'
 import { retained, pendingReview } from './returns'
 import React, { useState, useReducer, useEffect, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
 import {
   Heart,
   ArrowLeftRight,
@@ -50,6 +51,9 @@ import {
   MoveRight,
   Bookmark,
   Scale,
+  Truck,
+  Ruler,
+  SlidersHorizontal,
 } from 'lucide-react'
 import {
   rooms,
@@ -74,6 +78,7 @@ import {
   type Plan,
   type State,
   type Order,
+  type Shipment,
 } from './domain'
 import { load, save, updateInventory, updateBag } from './store'
 import './inventory.css'
@@ -81,12 +86,17 @@ import { applyCounts, countLine, matches } from './inventory'
 import '@fontsource/ibm-plex-sans-arabic/400.css'
 import '@fontsource/ibm-plex-sans-arabic/600.css'
 import '@fontsource/noto-naskh-arabic/700.css'
+import './fonts.css'
 import './style.css'
 import './furnish.css'
 import './readability.css'
 import './room3d.css'
+import './shop.css'
+import './welcome.css'
 import { validOpenings, obstructions, blocksDoor } from './domain'
-import { productImage } from './productImage'
+import { light, productPhoto } from './productImage'
+import { finds, kindOf, kinds } from './catalogSearch'
+import { arrivalDays, cities, slots, type Arrival } from './arrival'
 import { movePiece } from './drag'
 import { rememberView, startsIn3d } from './viewMode'
 
@@ -105,6 +115,7 @@ function screen<P extends object>(page: string, fetchPage: () => Promise<React.C
   return (props: P) => <Page {...props} />
 }
 
+const Welcome = screen('', () => import('./Welcome').then(m => m.default))
 const CompareDesigns = screen('designs', () => import('./CompareDesigns').then(m => m.CompareDesigns))
 const Furnish = screen('boards', () => import('./Furnish').then(m => m.Furnish))
 const RoomBudget = screen('room-budget', () => import('./RoomBudget').then(m => m.RoomBudget))
@@ -119,6 +130,14 @@ const EntryCheck = screen('entry-check', () => import('./EntryCheckView').then(m
 const HomePlan = screen('home-plan', () => import('./HouseView').then(m => m.default))
 // A failed download reports back so the planner can return to the 2D plan.
 const fetchPreview = () => import('./Preview')
+// Three.js is large, so it is fetched on the way to the planner and never on an ordinary shop page.
+let warmed = false
+function warmRoom() {
+  if (warmed || !startsIn3d()) return
+  warmed = true
+  void fetchPreview().catch(() => (warmed = false))
+}
+const FitCheck = lazy(() => import('./FitCheck'))
 const Preview = lazy(() =>
   fetchPreview().catch(() => ({
     default: ({ fallback }: { fallback: () => void }) => {
@@ -245,7 +264,8 @@ function App() {
     [marked, mark] = useState<number | null>(null),
     [pin, select] = useState<number | null>(null),
     [modal, show] = useState(''),
-    [toast, tell] = useState(''),
+    [toast, tell] = useState<{ text: string; go?: [label: string, path: string] } | null>(null),
+    [kind, sortKind] = useState(-1),
     [seller, choose] = useState(0),
     [edit, editId] = useState(0)
   const [query, search] = useState(''),
@@ -258,6 +278,14 @@ function App() {
   const [measuring, setMeasuring] = useState(false)
   const [side, setSide] = useState<Side>('right')
   const [target, setTarget] = useState('')
+  const [sizing, setSizing] = useState(false),
+    [finer, setFiner] = useState(() => {
+      try {
+        return sessionStorage.getItem('daar-planner-tools') === 'all'
+      } catch {
+        return false
+      }
+    })
   const [plan, setPlan] = useState(s.plan),
     [opening, selectOpening] = useState(-1),
     [undo, historyList] = useState<{ plan: Plan; idx: number; opening: number }[]>([]),
@@ -265,7 +293,7 @@ function App() {
     [view, setView] = useState<'2d' | '3d' | null>(null),
     [description, describe] = useState('')
   // Decided on the first visit to the planner, then whatever the shopper picks.
-  const three = path.startsWith('/studio') && (view ? view === '3d' : startsIn3d())
+  const three = path.startsWith('/studio') && (view ? view === '3d' : !!(plan.items.length || plan.openings?.length) && startsIn3d())
   function mode(on: boolean, remember = true) {
     setView(on ? '3d' : '2d')
     if (remember) rememberView(on)
@@ -308,31 +336,58 @@ function App() {
   )
   const nav = (p: string, push = true) => {
     stageAt(-1)
-    if (push) history.pushState(null, '', p)
-    tell('')
+    if (push) {
+      history.replaceState({ ...history.state, y: Math.round(scrollY) }, '')
+      history.pushState(null, '', p)
+    }
+    tell(null)
     selectOpening(-1)
     setPath(p)
     mark(null)
     select(null)
     show('')
-    window.scrollTo(0, 0)
+    if (push) window.scrollTo(0, 0)
   }
   useEffect(() => {
-    const back = () => nav(location.pathname, false)
+    // Going back returns to the same place in a long list.
+    history.scrollRestoration = 'manual'
+    let kept = 0
+    const keep = () => {
+      clearTimeout(kept)
+      kept = window.setTimeout(() => history.replaceState({ ...history.state, y: Math.round(scrollY) }, ''), 120)
+    }
+    const back = (e: PopStateEvent) => {
+      clearTimeout(kept)
+      nav(location.pathname, false)
+      const y = e.state?.y ?? 0
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)))
+    }
+    window.addEventListener('scroll', keep, { passive: true })
     window.addEventListener('popstate', back)
-    return () => window.removeEventListener('popstate', back)
+    if (history.state?.y) window.scrollTo(0, history.state.y)
+    return () => {
+      clearTimeout(kept)
+      window.removeEventListener('scroll', keep)
+      window.removeEventListener('popstate', back)
+    }
   }, [])
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'ar'
     document.documentElement.dir = en ? 'ltr' : 'rtl'
+    try {
+      // Lets index.html paint the front page in the right language next time.
+      localStorage.setItem('daar-lang', en ? 'en' : 'ar')
+    } catch {
+      // Arabic is painted first.
+    }
     document.title = 'دَار | ' + (document.querySelector('h1')?.textContent || 'DAAR')
   }, [path, en])
-  function notify(msg: string) {
-    tell(msg)
+  function notify(text: string, go?: [label: string, path: string]) {
+    tell({ text, go })
     clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => tell(''), 3200)
+    timer.current = window.setTimeout(() => tell(null), go ? 5000 : 3200)
   }
-  function commit(msg = '') {
+  function commit(msg = '', go?: [label: string, path: string]) {
     save(
       s,
       () => {
@@ -340,7 +395,7 @@ function App() {
         render()
       },
       () => {
-        if (msg) notify(msg)
+        if (msg) notify(msg, go)
       },
     )
     render()
@@ -388,10 +443,19 @@ function App() {
     added = T('في المخطط', 'In plan'),
     stockError = T('الكمية غير متاحة. عدّل السلة للمتابعة.', 'Insufficient stock. Update your bag.'),
     saveText = T('حفظ', 'Save')
-  const photo = (v: Item) => <Photo src={s.photos[v.id] || productImage(s, v)} alt={v.name[L]} />
+  const photo = (v: Item, large = false) => (
+    <Photo
+      loading={large ? 'eager' : 'lazy'}
+      fetchPriority={large ? 'high' : undefined}
+      decoding="async"
+      {...productPhoto(s, v, large)}
+      alt={v.name[L]}
+    />
+  )
   const visible = (v: Item) => published(s, v)
   const count = Object.values(s.cart).reduce((a, b) => a + b, 0)
-  function bag(items: Item[], go = true) {
+  const inBag = (v: Item) => s.cart[key(v)] || 0
+  function bag(items: Item[], go = false) {
     const next = { ...s.cart }
     for (const v of items) {
       const k = key(v)
@@ -399,8 +463,13 @@ function App() {
       if (!visible(v) || next[k] > v.stock) return notify(stockError)
     }
     s.cart = next
-    commit(T('أضيفت للسلة', 'Added to bag'))
     if (go) nav('/cart')
+    if (go || page === 'cart') commit()
+    else
+      commit(items.length > 1 ? T('أضيفت القطع للسلة', 'Pieces added to bag') : items[0].name[L] + ' · ' + T('أضيفت للسلة', 'Added to bag'), [
+        T('عرض السلة', 'View bag'),
+        '/cart',
+      ])
   }
   function change(p: Plan, index = idx) {
     if (!validOpenings(p))
@@ -435,12 +504,6 @@ function App() {
     select(null)
     notify(v.name[L] + ' · ' + added)
   }
-  // Fetch the 3D room quietly once there is something to show in it.
-  useEffect(() => {
-    if (!plan.items.length || page === 'studio' || !startsIn3d()) return
-    const wait = window.setTimeout(() => void fetchPreview().catch(() => {}), 1200)
-    return () => clearTimeout(wait)
-  }, [!plan.items.length, page])
   const inPlan = (v: Item) => plan.items.some((t) => t.id === v.id)
   const planBtn = (v: Item) =>
     inPlan(v) ? (
@@ -460,6 +523,12 @@ function App() {
       {v.stock && visible(v) ? T('أضف للسلة', 'Add to bag') : sold}
     </button>
   )
+  function furnish(n: number) {
+    const replaced = plan.items.length > 0
+    change({ ...composeRoom(s, n), budget: plan.budget }, 0)
+    nav('/studio')
+    if (replaced) notify(T('فُرشت الغرفة. زر «تراجع» يعيد مخططك السابق.', 'Room furnished. Undo brings your previous plan back.'))
+  }
   const cards = (items: Item[]) =>
     items.length ? (
       <div className="grid catalog">
@@ -477,7 +546,21 @@ function App() {
               </>,
             )}
             <div className="row">
-              {planBtn(v)}
+              <button
+                className="soft"
+                aria-label={T('أضف للسلة', 'Add to bag') + ' · ' + v.name[L]}
+                disabled={!v.stock || inBag(v) >= v.stock}
+                onClick={() => bag([v])}
+              >
+                {inBag(v) ? <Check /> : <ShoppingBag />}
+                {!v.stock ? sold : inBag(v) ? T('في السلة ', 'In bag ') + N(inBag(v)) : T('أضف للسلة', 'Add to bag')}
+              </button>
+              {icon(
+                inPlan(v) ? added + ' · ' + v.name[L] : add + ' · ' + v.name[L],
+                inPlan(v) ? <Check /> : <Box />,
+                () => (inPlan(v) ? nav('/studio') : place(v)),
+                inPlan(v),
+              )}
               {icon(
                 saveText + ' · ' + v.name[L],
                 <Heart />,
@@ -610,8 +693,7 @@ function App() {
             </p>
             <div className="items">
               {list.map(({ variantId }, i) => {
-                const item = db[variantId],
-                  on = inPlan(item)
+                const item = db[variantId]
                 return (
                   <div key={item.id} className={'line ' + (selected?.id === item.id ? 'highlight' : '')}>
                     <button
@@ -629,42 +711,49 @@ function App() {
                     </button>
                     {money(item.price)}
                     {icon(
-                      (on ? added : add) + ' ' + item.name[L],
-                      on ? <Check /> : <Plus />,
-                      () => (on ? nav('/studio') : place(item)),
-                      on,
+                      T('أضف للسلة', 'Add to bag') + ' · ' + item.name[L],
+                      inBag(item) ? <Check /> : <ShoppingBag />,
+                      () => bag([item]),
+                      inBag(item) > 0,
                     )}
                   </div>
                 )
               })}
             </div>
-            {!!list.length &&
-              link(
-                '/boards/r' + r,
-                <>
-                  <LayoutGrid />
-                  {T('لوحة تأثيث الغرفة', 'Room furnishing board')}
-                  {arrow}
-                </>,
-                'boardLink',
-              )}
-            <button className="primary wide" onClick={() => nav('/studio')}>
-              <Scan />
-              {studio}
-              {plan.items.length ? ' (' + N(plan.items.length) + ')' : ''}
+            <button className="primary wide compose" disabled={!list.length} onPointerEnter={warmRoom} onClick={() => furnish(r)}>
+              <Armchair />
+              {T('صمّم هذه الغرفة', 'Design this room')}
               {arrow}
             </button>
             <button
-              className="wide compose"
-              disabled={!list.length}
-              onClick={() => {
-                change({ ...composeRoom(s, r), budget: plan.budget }, 0)
-                nav('/studio')
-              }}
+              className="soft wide roomSet"
+              disabled={!list.length || list.some((t) => !db[t.variantId].stock)}
+              onClick={() => bag(list.map((t) => db[t.variantId]))}
             >
-              <Armchair />
-              {T('صمّم هذه الغرفة', 'Design this room')}
+              <ShoppingBag />
+              {T('أضف قطع الغرفة للسلة', 'Add the whole room')}
+              {money(list.reduce((n, t) => n + db[t.variantId].price, 0))}
             </button>
+            <div className="roomLinks">
+              {plan.items.length > 0 &&
+                link(
+                  '/studio',
+                  <>
+                    <Scan />
+                    {T('مخططي', 'My plan')} ({N(plan.items.length)})
+                  </>,
+                  'textlink',
+                )}
+              {!!list.length &&
+                link(
+                  '/boards/r' + r,
+                  <>
+                    <LayoutGrid />
+                    {T('لوحة تأثيث الغرفة', 'Room furnishing board')}
+                  </>,
+                  'textlink',
+                )}
+            </div>
           </aside>
         </div>
         <section>
@@ -688,7 +777,7 @@ function App() {
           </div>
         </section>
         <section className="split">
-          <GalleryPhoto src="/workshop.webp" alt={shops[2][L]} />
+          <GalleryPhoto {...light('/workshop.webp')} alt={shops[2][L]} />
           <div>
             <div className="eyebrow">{T('صانع الأسبوع', 'Maker of the week')}</div>
             <h2>{shops[2][L]}</h2>
@@ -806,12 +895,39 @@ function App() {
             {T('تصاميمي', 'My designs')} ({N(s.designs.length)})
           </button>
         </div>
+        {!items.length && !plan.openings?.length && (
+          <div className="roomStarts" onPointerOver={warmRoom}>
+            <h2>{T('ابدأ من غرفة جاهزة', 'Start from a ready room')}</h2>
+            <div>
+              {rooms.map((name, n) => (
+                <button key={n} onClick={() => furnish(n)}>
+                  <Photo loading="lazy" {...light('/scene-' + n + '-480.webp')} alt="" />
+                  {name[L]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="split top workspace">
           <div className={'drawing' + (plan.openings?.length ? ' withOpenings' : '')}>
             <div className="viewSwitch" role="group" aria-label={T('طريقة العرض', 'View')}>
               {choice(false)}
               {choice(true)}
             </div>
+            <details
+              className="plannerBox"
+              open={sizing || finer || active >= 0}
+              onToggle={(e) => {
+                if (e.currentTarget.open !== (sizing || finer || active >= 0)) setSizing(e.currentTarget.open)
+              }}
+            >
+              <summary>
+                <Ruler />
+                {T('مقاس الغرفة والأبواب', 'Room size and doors')}
+                <bdi dir="ltr">
+                  {N(plan.w)} × {N(plan.d)} {cm}
+                </bdi>
+              </summary>
             <div className="actions measure">
               {(['w', 'd'] as const).map((k) => (
                 <label key={k}>
@@ -840,6 +956,8 @@ function App() {
               </label>
             </div>
             <OpeningTools {...tools} />
+              {active >= 0 && <OpeningEdit {...tools} />}
+            </details>
             {three ? (
               <Suspense
                 fallback={<div className="viewport loading">{T('نجهّز غرفتك', 'Preparing your room')}</div>}
@@ -910,6 +1028,88 @@ function App() {
                 )}
               </PlanBoard>
             )}
+            <Clearance {...tools} />
+            {overlap(plan, db) && (
+              <p role="alert">{T('تنبيه، يوجد تداخل بين القطع', 'Warning, items overlap')}</p>
+            )}
+            {selected && active < 0 && (
+              <div className="pieceTools">
+                <span>
+                  <strong>{selected.name[L]}</strong>
+                  <small>{size(selected)}</small>
+                </span>
+                <button aria-label={T('تدوير', 'Rotate')} onClick={() => move(t.x, t.z, (t.a + 90) % 360)}>
+                  <RotateCw />
+                  <span>{T('تدوير', 'Rotate')}</span>
+                </button>
+                <button className="swapOpen" aria-label={T('بديل يناسب مساحتي وميزانيتي', 'Find a size and budget match')} onClick={() => show('swap')}>
+                  <ArrowLeftRight />
+                  <span>{T('بديل', 'Swap')}</span>
+                </button>
+                <button
+                  aria-label={T('حذف', 'Remove')}
+                  onClick={() => change({ ...plan, items: plan.items.filter((q) => q !== t) }, 0)}
+                >
+                  <Trash2 />
+                  <span>{T('حذف', 'Remove')}</span>
+                </button>
+              </div>
+            )}
+            <small className="boardHint">
+              {three
+                ? T('اسحب القطعة لتحريكها، والأرضية لتدوير المشهد.', 'Drag a piece to move it, or the floor to orbit.')
+                : active >= 0
+                  ? T('كل مربع ٢٠ سم. عدّل الفتحة بالأزرار.', '20 cm grid. Use the buttons to edit the opening.')
+                  : T('كل مربع ٢٠ سم. اسحب القطعة إلى مكانها.', '20 cm grid. Drag a piece into place.')}
+            </small>
+            <div className="actions planSave">
+              <button
+                disabled={!undo.length}
+                onClick={() => {
+                  const previous = undo.at(-1)!
+                  setPlan(previous.plan)
+                  historyList(undo.slice(0, -1))
+                  pick(previous.idx)
+                  selectOpening(previous.opening)
+                }}
+              >
+                <Undo2 />
+                {T('تراجع', 'Undo')}
+              </button>
+              <button className="soft" onClick={() => (hits.length ? show('blockedSave') : persist())}>
+                <Check />
+                {saveText}
+              </button>
+            </div>
+            <details
+              className="plannerBox"
+              open={finer}
+              onToggle={(e) => {
+                const on = e.currentTarget.open
+                if (on === finer) return
+                setFiner(on)
+                try {
+                  sessionStorage.setItem('daar-planner-tools', on ? 'all' : 'basic')
+                } catch {
+                  // The choice still holds until the page reloads.
+                }
+              }}
+            >
+              <summary>
+                <SlidersHorizontal />
+                {T('المزيد من الأدوات', 'More tools')}
+              </summary>
+              {selected && active < 0 && (
+                <div className="actions mover" dir="ltr">
+                  {icon(T('يسار', 'Left'), <MoveLeft />, () => move(t.x - 10, t.z))}
+                  {icon(T('أعلى', 'Up'), <MoveUp />, () => move(t.x, t.z - 10))}
+                  {icon(T('أسفل', 'Down'), <MoveDown />, () => move(t.x, t.z + 10))}
+                  {icon(T('يمين', 'Right'), <MoveRight />, () => move(t.x + 10, t.z))}
+                  <bdi>
+                    X {N(t.x)} / Z {N(t.z)} · {t.a}°
+                  </bdi>
+                </div>
+              )}
             {gaugeVisible && (
               <GapGauge
                 preview={!!shift}
@@ -950,76 +1150,27 @@ function App() {
                 )}
               </GapGauge>
             )}
-            <Clearance {...tools} />
-            <small className="boardHint">
-              {three
-                ? T(
-                    'اسحب القطعة لتحريكها، واسحب الأرضية لتدوير المشهد. المقاسات مطابقة، والأشكال تقريبية، وارتفاع الجدار المعروض ٢٧٠ سم.',
-                    'Drag a piece to move it, or the floor to orbit. Sizes match, shapes are approximate, and walls are drawn 270 cm high.',
-                  )
-                : T(
-                    active >= 0
-                      ? 'قياسات تقريبية · كل مربع ٢٠ سم. عدّل الفتحة بالأزرار.'
-                      : 'قياسات تقريبية · كل مربع ٢٠ سم. اسحب القطعة، أو حدّدها ثم اضغط موضعها أو استخدم الأسهم.',
-                    active >= 0
-                      ? 'Approximate · 20 cm grid. Use buttons to edit openings.'
-                      : 'Approximate · 20 cm grid. Drag a piece, or select it and then tap or use arrows.',
-                  )}
-            </small>
-            {overlap(plan, db) && (
-              <p role="alert">{T('تنبيه، يوجد تداخل بين القطع', 'Warning, items overlap')}</p>
-            )}
-            {active >= 0 && <OpeningEdit {...tools} />}
-            {selected && active < 0 && (
-              <>
-                <p>
-                  {selected.name[L]} · {size(selected)} ·{' '}
-                  <bdi dir="ltr">
-                    X {N(t.x)} / Z {N(t.z)} · {t.a}°
-                  </bdi>
-                </p>
-                <button className="swapOpen soft" onClick={() => show('swap')}>
-                  <ArrowLeftRight />
-                  {T('بديل يناسب مساحتي وميزانيتي', 'Find a size and budget match')}
+              <div className="actions">
+                <button
+                  disabled={!items.length && !plan.openings?.length}
+                  onClick={() => show(hits.length ? 'blockedName' : 'saveAs')}
+                >
+                  {T('حفظ باسم', 'Save as')}
                 </button>
-                <div className="actions mover" dir="ltr">
-                  {icon(T('يسار', 'Left'), <MoveLeft />, () => move(t.x - 10, t.z))}
-                  {icon(T('أعلى', 'Up'), <MoveUp />, () => move(t.x, t.z - 10))}
-                  {icon(T('أسفل', 'Down'), <MoveDown />, () => move(t.x, t.z + 10))}
-                  {icon(T('يمين', 'Right'), <MoveRight />, () => move(t.x + 10, t.z))}
-                  {icon(T('تدوير', 'Rotate'), <RotateCw />, () => move(t.x, t.z, (t.a + 90) % 360))}
-                  {icon(T('حذف', 'Remove'), <Trash2 />, () =>
-                    change({ ...plan, items: plan.items.filter((q) => q !== t) }, 0),
-                  )}
-                </div>
-              </>
-            )}
-            <div className="actions">
-              <button
-                disabled={!undo.length}
-                onClick={() => {
-                  const previous = undo.at(-1)!
-                  setPlan(previous.plan)
-                  historyList(undo.slice(0, -1))
-                  pick(previous.idx)
-                  selectOpening(previous.opening)
-                }}
-              >
-                <Undo2 />
-                {T('تراجع', 'Undo')}
-              </button>
-              <button onClick={() => (hits.length ? show('blockedSave') : persist())}>{saveText}</button>
-              <button
-                disabled={!items.length && !plan.openings?.length}
-                className="soft"
-                onClick={() => show(hits.length ? 'blockedName' : 'saveAs')}
-              >
-                {T('حفظ باسم', 'Save as')}
-              </button>
-              {icon(T('مشاركة الوصف', 'Share description'), <Share2 />, share)}
-              <button onClick={() => change(s.plan, 0)}>{T('إلغاء التعديلات', 'Discard edits')}</button>
-              <button onClick={() => change(empty(), 0)}>{T('تفريغ', 'Clear')}</button>
-            </div>
+                <button onClick={share}>
+                  <Share2 />
+                  {T('مشاركة الوصف', 'Share description')}
+                </button>
+                <button onClick={() => change(s.plan, 0)}>{T('إلغاء التعديلات', 'Discard edits')}</button>
+                <button onClick={() => change(empty(), 0)}>{T('تفريغ', 'Clear')}</button>
+              </div>
+              <small>
+                {T(
+                  'المقاسات مطابقة، والأشكال تقريبية، وارتفاع الجدار المعروض ٢٧٠ سم.',
+                  'Sizes match, shapes are approximate, and walls are drawn 270 cm high.',
+                )}
+              </small>
+            </details>
           </div>
           <div>
             <h2>{T('قطع المخطط', 'Planned pieces')}</h2>
@@ -1052,15 +1203,12 @@ function App() {
                 '/discover',
                 <>
                   <Plus />
-                  {discover}
+                  {T('أضف قطعة', 'Add a piece')}
                 </>,
                 'soft',
               )}
-              {link('/', home, 'soft')}
             </div>
             <div className="budget">
-              {link('/home-plan', T('خطة البيت', 'Home plan'), 'textlink')}
-              {link('/room-budget', T('تجهيز الغرفة حسب الميزانية', 'Room budget planner'), 'textlink')}
               <label>
                 {T('ميزانية القطع (ر.س.)', 'Furniture budget (SAR)')}
                 <input
@@ -1088,21 +1236,23 @@ function App() {
                 </>
               )}
             </div>
-            {!!items.length &&
-              link(
-                '/boards/plan',
-                <>
-                  <LayoutGrid />
-                  {T('لوحة تأثيث المخطط', 'Plan furnishing board')}
-                  {arrow}
-                </>,
-                'boardLink',
-              )}
-            <button disabled={!items.length} className="primary wide" onClick={() => bag(items)}>
-              <ShoppingBag />
-              {T('أضف الكل للسلة', 'Add all to bag')}
-              {money(items.reduce((a, v) => a + v.price, 0))}
-            </button>
+            {!!items.length && (
+              <div className="planBuy">
+                <span>
+                  <small>{N(items.length)} {T('قطع', 'pieces')}</small>
+                  {money(cost)}
+                </span>
+                <button className="primary" onClick={() => bag(items, true)}>
+                  <ShoppingBag />
+                  {T('أضف الكل للسلة', 'Add all to bag')}
+                </button>
+              </div>
+            )}
+            <div className="roomLinks">
+              {!!items.length && link('/boards/plan', T('لوحة تأثيث المخطط', 'Plan furnishing board'), 'textlink')}
+              {link('/home-plan', T('خطة البيت', 'Home plan'), 'textlink')}
+              {link('/room-budget', T('تجهيز الغرفة حسب الميزانية', 'Room budget planner'), 'textlink')}
+            </div>
           </div>
         </div>
         {(modal === 'blockedSave' || modal === 'blockedName') && (
@@ -1297,7 +1447,7 @@ function App() {
                 {link(
                   '/shops/' + i,
                   <>
-                    <Photo src={'/p' + [12, 17, 15, 14][i] + '.webp'} alt="" />
+                    <Photo loading="lazy" {...light('/p' + [12, 17, 15, 14][i] + '.webp')} alt="" />
                     <span>
                       <strong>{a[L]}</strong>
                       <small>{makerNotes[i][0]}</small>
@@ -1315,7 +1465,7 @@ function App() {
   function shopPage() {
     const goods = db.filter((v) => visible(v) && v.s === id && v.id % 2 === 0)
     const scenes = [...new Set(goods.filter((v) => v.model === undefined).map((v) => Math.floor(v.p / 3)))]
-    const source = id < 2 ? roomSources(id + 4) : { src: id === 2 ? '/workshop.webp' : '/p14.webp' }
+    const source = id < 2 ? roomSources(id + 4) : light(id === 2 ? '/workshop.webp' : '/p14.webp')
     return (
       <div className="makerPage" key={id}>
         <div className="story">
@@ -1367,25 +1517,116 @@ function App() {
     )
   }
   function catalogPage() {
-    const normalize = (str: string) => str.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     const matches = db
       .filter(
         (v) =>
           visible(v) &&
           !(v.id % 2) &&
-          normalize([...v.name, ...shops[v.s]].join(' ')).includes(normalize(query.trim())) &&
+          finds(v, query) &&
           (room < 0 || Math.floor(model(v) / 3) === room) &&
           (mat < 0 || v.m === mat) &&
           (!max || v.price <= +max * 100) &&
           (!stock || v.stock > 0),
       )
       .sort((a, b) => (a.price - b.price) * sort)
+    const shown = kind < 0 ? matches : matches.filter((v) => kindOf(v) === kind)
+    const narrowed = [room >= 0, mat >= 0, !!max, stock, sort !== 0].filter(Boolean).length
+    const clear = () => {
+      search('')
+      sortKind(-1)
+      filter(-1)
+      material(-1)
+      price('')
+      available(false)
+      orderBy(0)
+    }
     return (
       <>
         <div className="row">
           <h1>{discover}</h1>
           {link('/compare', compare + ' (' + N(s.compare.length) + ')', 'soft')}
         </div>
+        <input
+          type="search"
+          className="find"
+          aria-label={T('ابحث عن قطعة أو صانع', 'Search by piece or maker')}
+          placeholder={T('ابحث: كنبة، لمبة، خشب…', 'Try sofa, lamp, walnut…')}
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+        <div className="kinds" role="group" aria-label={T('نوع القطعة', 'Kind of piece')}>
+          {[-1, ...kinds.keys()].map((k) => {
+            const count = k < 0 ? matches.length : matches.filter((v) => kindOf(v) === k).length
+            return (
+              <button key={k} aria-pressed={kind === k} disabled={!count && kind !== k} onClick={() => sortKind(k)}>
+                {k < 0 ? T('الكل', 'All') : kinds[k][L]}
+                <span>{N(count)}</span>
+              </button>
+            )
+          })}
+        </div>
+        <details className="refine">
+          <summary>
+            <SlidersHorizontal />
+            {T('فلاتر وترتيب', 'Filters and sorting')}
+            {narrowed > 0 && <em>{N(narrowed)}</em>}
+          </summary>
+          <div className="actions filters">
+            {[
+              [rooms, room, filter, home],
+              [materials, mat, material, T('الخامات', 'Materials')],
+            ].map(([options, value, fn, title]: any) => (
+              <select key={title} aria-label={title} value={value} onChange={(e) => fn(+e.target.value)}>
+                <option value="-1">{title}</option>
+                {options.map((o: string[], i: number) => (
+                  <option key={i} value={i}>
+                    {o[L]}
+                  </option>
+                ))}
+              </select>
+            ))}
+            <input
+              type="number"
+              inputMode="numeric"
+              min="0"
+              aria-label={T('الحد الأعلى للسعر بالريال', 'Maximum price in SAR')}
+              placeholder={T('حتى (ر.س.)', 'Max SAR')}
+              value={max}
+              onChange={(e) => price(e.target.value)}
+            />
+            <select aria-label={T('الترتيب', 'Sort')} value={sort} onChange={(e) => orderBy(+e.target.value)}>
+              <option value="0">{T('حسب الغرفة', 'Room order')}</option>
+              <option value="1">{T('الأقل سعرًا', 'Price ↑')}</option>
+              <option value="-1">{T('الأعلى سعرًا', 'Price ↓')}</option>
+            </select>
+            <label>
+              <input type="checkbox" checked={stock} onChange={(e) => available(e.target.checked)} />
+              {T('متوفر', 'In stock')}
+            </label>
+          </div>
+        </details>
+        <div className="row found">
+          <small aria-live="polite">
+            {N(shown.length)} {T('قطعة', 'pieces')}
+          </small>
+          {(narrowed > 0 || !!query || kind >= 0) && shown.length > 0 && (
+            <button className="textlink" onClick={clear}>
+              {T('مسح الكل', 'Clear all')}
+            </button>
+          )}
+        </div>
+        {shown.length ? (
+          cards(shown)
+        ) : (
+          <div className="noResults">
+            <Search />
+            <h2>{T('لا توجد قطعة بهذا الوصف', 'Nothing matches')}</h2>
+            <p>{T('جرّب كلمة أعمّ مثل «طاولة»، أو امسح الفلاتر.', 'Try a broader word such as table, or clear the filters.')}</p>
+            <button className="primary" onClick={clear}>
+              {T('لا نتائج، امسح الفلاتر', 'No results, clear filters')}
+            </button>
+          </div>
+        )}
         <div className="journal">
           <div className="journalImage">
             {link(
@@ -1393,6 +1634,7 @@ function App() {
               <Photo
                 {...roomSources(5)}
                 sizes="(max-width:800px) 92vw, 58vw"
+                loading="lazy"
                 alt={rooms[5][L]}
               />,
             )}
@@ -1417,7 +1659,7 @@ function App() {
             {link(
               '/rooms/4',
               <>
-                <Photo src="/small4.webp" alt="" />
+                <Photo loading="lazy" {...light('/scene-4-480.webp')} alt="" />
                 <span>
                   <small>{T('تشكيلة أخرى', 'Another collection')}</small>
                   <strong>{rooms[4][L]}</strong>
@@ -1432,67 +1674,6 @@ function App() {
           <h2>{T('صنّاع دَار', 'Meet the makers')}</h2>
           {makers()}
         </div>
-        <div className="row">
-          <h2>{T('دليل القطع', 'Furniture index')}</h2>
-          <small>
-            {N(matches.length)} {T('نتيجة', 'results')}
-          </small>
-        </div>
-        <div className="actions filters">
-          <input
-            type="search"
-            aria-label={T('ابحث عن قطعة أو صانع', 'Search by piece or maker')}
-            placeholder={T('ابحث عن قطعة أو صانع', 'Piece or maker')}
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
-          {[
-            [rooms, room, filter, home],
-            [materials, mat, material, T('الخامات', 'Materials')],
-          ].map(([options, value, fn, title]: any) => (
-            <select key={title} aria-label={title} value={value} onChange={(e) => fn(+e.target.value)}>
-              <option value="-1">{title}</option>
-              {options.map((o: string[], i: number) => (
-                <option key={i} value={i}>
-                  {o[L]}
-                </option>
-              ))}
-            </select>
-          ))}
-          <input
-            type="number"
-            min="0"
-            aria-label={T('الحد الأعلى للسعر بالريال', 'Maximum price in SAR')}
-            placeholder={T('حتى (ر.س.)', 'Max SAR')}
-            value={max}
-            onChange={(e) => price(e.target.value)}
-          />
-          <select aria-label={T('الترتيب', 'Sort')} value={sort} onChange={(e) => orderBy(+e.target.value)}>
-            <option value="0">{T('حسب الغرفة', 'Room order')}</option>
-            <option value="1">{T('الأقل سعرًا', 'Price ↑')}</option>
-            <option value="-1">{T('الأعلى سعرًا', 'Price ↓')}</option>
-          </select>
-          <label>
-            <input type="checkbox" checked={stock} onChange={(e) => available(e.target.checked)} />
-            {T('متوفر', 'In stock')}
-          </label>
-        </div>
-        {matches.length ? (
-          cards(matches)
-        ) : (
-          <button
-            onClick={() => {
-              search('')
-              filter(-1)
-              material(-1)
-              price('')
-              available(false)
-              orderBy(0)
-            }}
-          >
-            {T('لا نتائج، امسح الفلاتر', 'No results, clear filters')}
-          </button>
-        )}
       </>
     )
   }
@@ -1503,7 +1684,7 @@ function App() {
       <>
         <div className="split productDetail">
           <button className="zoom" onClick={() => show('zoom')} aria-label={T('تكبير', 'Zoom')}>
-            {photo(v)}
+            {photo(v, true)}
             <Expand />
           </button>
           <div className="productInfo">
@@ -1548,6 +1729,18 @@ function App() {
               {buy(v)}
               {planBtn(v)}
             </div>
+            <button className="fitOpen" onPointerEnter={warmRoom} onClick={() => show('fit')}>
+              <Ruler />
+              {T('هل تناسب غرفتي؟', 'Will it fit my room?')}
+            </button>
+            {inBag(v) > 0 && (
+              <div className="bagNote">
+                <Check />
+                {T('في سلتك: ', 'In your bag: ')}
+                {N(inBag(v))}
+                {link('/cart', <>{T('إتمام الطلب', 'Checkout')}{arrow}</>, 'textlink')}
+              </div>
+            )}
             <div className="actions pieceExtras">
               <button
                 className={s.saved.includes(v.id) ? 'on' : ''}
@@ -1639,12 +1832,31 @@ function App() {
             {link('/me', saved, 'textlink')}
           </Dialog>
         )}
+        {modal === 'fit' && (
+          <Dialog close={() => show('')} title={T('هل تناسب غرفتي؟', 'Will it fit my room?')}>
+            <Suspense fallback={<div className="viewport loading">{T('نجهّز الغرفة', 'Preparing the room')}</div>}>
+              <FitCheck
+                key={v.id}
+                {...{ v, other, db, plan, en, T, N }}
+                choose={(id) => {
+                  nav('/products/' + id)
+                  show('fit')
+                }}
+                apply={(next, mine) => {
+                  if (mine || !plan.items.length) change({ ...plan, ...next, budget: plan.budget }, next.items.length - 1)
+                  else place(v)
+                  nav('/studio')
+                }}
+              />
+            </Suspense>
+          </Dialog>
+        )}
         {modal === 'zoom' && (
           <Dialog close={() => show('')} title={v.name[L]}>
             {v.model !== undefined ? (
               photo(v)
             ) : (
-              <Photo src={'/room' + Math.floor(model(v) / 3) + '.webp'} alt={v.name[L]} />
+              <Photo {...light('/room' + Math.floor(model(v) / 3) + '.webp')} alt={v.name[L]} />
             )}
           </Dialog>
         )}
@@ -1659,20 +1871,122 @@ function App() {
     orders = T('الطلبات', 'Orders'),
     discount = T('خصم', 'Discount'),
     fee = T('العمولة', 'Commission')
+  const dayText = (day: number, short = false) =>
+    new Date(day).toLocaleDateString(en ? 'en-GB' : 'ar-SA-u-ca-gregory', {
+      weekday: short ? 'short' : 'long',
+      day: 'numeric',
+      month: short ? 'short' : 'long',
+    })
+  const arrivalText = (a: Arrival) => (
+    <>
+      {cities[a.city][L]} · {dayText(a.day)} · <bdi>{slots[a.slot][L]}</bdi>
+    </>
+  )
+  const lastCity = s.orders.find((o) => o.arrival)?.arrival?.city ?? -1
+  const [city, setCity] = useState(lastCity),
+    [dayAt, setDay] = useState(0),
+    [slot, setSlot] = useState(0)
   function checkoutPage() {
     const edit = page === 'cart',
       parts = quote(s.cart, db, stores, s.coupon),
-      ok = parts.every((p) => p.available && p.lines.every(visible))
+      ok = parts.every((p) => p.available && p.lines.every(visible)),
+      days = city < 0 ? [] : arrivalDays(parts.flatMap((p) => p.lines.map((v) => v.days)), city)
+    function order() {
+      if (!cities[city] || !days[dayAt]) return notify(T('اختر مدينة التوصيل أولًا', 'Choose a delivery city first'))
+      if (!confirmOrder(s, { city, day: days[dayAt], slot })) return notify(stockError)
+      commit()
+      nav('/success/' + s.orders[0].id)
+    }
     return (
       <div className="narrow">
         <h1>{edit ? cart : checkout}</h1>
+        {!!parts.length && (
+          <ol className="stages">
+            {[cart, T('التوصيل', 'Delivery'), T('التأكيد', 'Confirmed')].map((name, i) => (
+              <li key={i} aria-current={i === +!edit ? 'step' : undefined} className={i < +!edit ? 'past' : ''}>
+                <span>{i < +!edit ? <Check /> : N(i + 1)}</span>
+                {name}
+              </li>
+            ))}
+          </ol>
+        )}
         {!parts.length ? (
           <>
             <p>{none}</p>
-            {link('/', home, 'primary')}
+            {link('/discover', T('تصفّح القطع', 'Browse pieces'), 'primary')}
           </>
         ) : (
           <>
+            {!edit && (
+              <form
+                id="deliver"
+                className="deliver"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  order()
+                }}
+              >
+                <h2>
+                  <Truck />
+                  {T('أين ومتى نوصل؟', 'Where and when?')}
+                </h2>
+                <label>
+                  {T('المدينة', 'City')}
+                  <select
+                    name="city"
+                    required
+                    value={city < 0 ? '' : city}
+                    onChange={(e) => {
+                      setCity(+e.target.value)
+                      setDay(0)
+                    }}
+                  >
+                    <option value="" disabled>
+                      {T('اختر المدينة', 'Choose a city')}
+                    </option>
+                    {cities.map((c, i) => (
+                      <option key={i} value={i}>
+                        {c[L]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {days.length > 0 && (
+                  <>
+                    <fieldset>
+                      <legend>{T('يوم التوصيل', 'Delivery day')}</legend>
+                      <div className="choices">
+                        {days.map((day, i) => (
+                          <label key={day}>
+                            <input type="radio" name="day" checked={dayAt === i} onChange={() => setDay(i)} />
+                            <span>{dayText(day, true)}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>{T('الوقت', 'Time')}</legend>
+                      <div className="choices">
+                        {slots.map((time, i) => (
+                          <label key={i}>
+                            <input type="radio" name="slot" checked={slot === i} onChange={() => setSlot(i)} />
+                            <span>
+                              <bdi>{time[L]}</bdi>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <small>
+                      {T(
+                        'أقرب موعد بعد تجهيز كل القطع، فتصل في يوم واحد.',
+                        'The earliest day once every piece is ready, so all arrive together.',
+                      )}
+                    </small>
+                  </>
+                )}
+              </form>
+            )}
             {parts.map((p) => (
               <section key={p.s}>
                 <h3>{shops[p.s][L]}</h3>
@@ -1737,23 +2051,12 @@ function App() {
             ) : (
               <>
                 <p>
-                  {T(
-                    'طلب تجريبي بشحن مستقل لكل صانع. لن تُخصم أي مبالغ.',
-                    'Simulated order with separate shipments. No charge.',
-                  )}
+                  {T('طلب تجريبي. لن تُخصم أي مبالغ.', 'Simulated order. You will not be charged.')}
                 </p>
-                <button
-                  className="primary wide"
-                  disabled={!ok}
-                  onClick={() => {
-                    if (!confirmOrder(s)) return notify(stockError)
-                    commit()
-                    nav('/success/' + s.orders[0].id)
-                  }}
-                >
+                <button className="primary wide" form="deliver" disabled={!ok}>
                   {T('تأكيد الطلب التجريبي', 'Confirm demo order')}
                 </button>
-                {link('/cart', cart, 'textlink')}
+                {link('/cart', T('تعديل السلة', 'Edit bag'), 'textlink')}
               </>
             )}
           </>
@@ -1761,6 +2064,17 @@ function App() {
       </div>
     )
   }
+  const journey = (p: Shipment) =>
+    p.step > 3 ? null : (
+      <ol className="stages">
+        {steps.slice(0, 4).map((name, i) => (
+          <li key={i} aria-current={i === p.step ? 'step' : undefined} className={i < p.step ? 'past' : ''}>
+            <span>{i < p.step || p.step === 3 ? <Check /> : N(i + 1)}</span>
+            {name[L]}
+          </li>
+        ))}
+      </ol>
+    )
   function tracking(o: Order, role = 'buyer') {
     return (
       <section key={o.id}>
@@ -1768,6 +2082,12 @@ function App() {
           <h3>#{o.id}</h3>
           <small>{new Date(o.date).toLocaleDateString(en ? 'en-GB' : 'ar-SA-u-ca-gregory')}</small>
         </div>
+        {o.arrival && (
+          <p className="arrivalLine">
+            <Truck />
+            <span>{arrivalText(o.arrival)}</span>
+          </p>
+        )}
         {o.parts
           .filter((p) => role === 'buyer' || (role === 'seller' ? p.s === seller : pendingReview(p)))
           .map((p) => (
@@ -1781,6 +2101,7 @@ function App() {
                 </strong>
                 <span className="badge">{steps[p.step][L]}</span>
               </div>
+              {role === 'buyer' && journey(p)}
               {p.lines.map((v) => (
                 <div key={v.id} className="line">
                   {photo(v)}
@@ -1789,7 +2110,12 @@ function App() {
                 </div>
               ))}
               <small>
-                {shipping} {money(p.shipping)} · {discount} {money(p.cut)} ·{' '}
+                {shipping} {money(p.shipping)} ·{' '}
+                {p.cut > 0 && (
+                  <>
+                    {discount} {money(p.cut)} ·{' '}
+                  </>
+                )}
                 {p.returns?.length ? T('الإجمالي الأصلي', 'Original total') : total} {money(p.total)}{' '}
                 {role === 'seller' && (
                   <>
@@ -2124,7 +2450,33 @@ function App() {
 
   function content() {
     const o = s.orders.find((a) => a.id === id)
-    if (!page || page === 'rooms') return landing()
+    if (!page)
+      return (
+        <Welcome
+          {...{ db, plan, en, T, N, link, nav }}
+          enter={(n, door) => {
+            const go = () => flushSync(() => nav('/rooms/' + n))
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go()
+            // The doorway grows into the room photo on the next page.
+            door.style.setProperty('view-transition-name', 'doorway')
+            let photo: HTMLElement | null = null
+            document
+              .startViewTransition(() => {
+                go()
+                photo = scene.current
+                photo?.style.setProperty('view-transition-name', 'doorway')
+              })
+              .finished.finally(() => photo?.style.removeProperty('view-transition-name'))
+          }}
+          tryIn={(next) => {
+            // A plan already in progress keeps its own room and gains the piece.
+            if (plan.items.length) place(db[next.items[0].id])
+            else change({ ...plan, ...next, budget: plan.budget }, 0)
+            nav('/studio')
+          }}
+        />
+      )
+    if (page === 'rooms') return landing()
     if (page === 'boards')
       return (
         <Furnish
@@ -2187,12 +2539,50 @@ function App() {
     if (page === 'cart' || page === 'checkout') return checkoutPage()
     if (page === 'success' && o)
       return (
-        <div className="narrow">
+        <div className="narrow orderDone">
+          <span className="doneMark">
+            <Check />
+          </span>
           <h1>{T('تأكّد طلبك', 'Order confirmed')}</h1>
           <p>
-            #{id} · {money(sum(o.parts))}
+            {T('رقم الطلب ', 'Order ')}
+            <bdi>#{id}</bdi>
           </p>
-          {link('/orders/' + id, track, 'primary')}
+          {o.arrival && (
+            <div className="arrivalCard">
+              <Truck />
+              <div>
+                <small>{T('يصلك', 'Arriving')}</small>
+                <strong>{dayText(o.arrival.day)}</strong>
+                <span>
+                  {cities[o.arrival.city][L]} · <bdi>{slots[o.arrival.slot][L]}</bdi>
+                </span>
+              </div>
+            </div>
+          )}
+          <div className="orderItems">
+            {o.parts.flatMap((p) =>
+              p.lines.map((v) => (
+                <div key={v.id} className="line">
+                  {photo(v)}
+                  <div>
+                    {v.name[L]}
+                    {v.qty > 1 && ' × ' + N(v.qty)}
+                    <small>{shops[p.s][L]}</small>
+                  </div>
+                  {money(v.price * v.qty)}
+                </div>
+              )),
+            )}
+            <strong className="row">
+              {T('الإجمالي مع الشحن', 'Total with shipping')}
+              {money(sum(o.parts))}
+            </strong>
+          </div>
+          <div className="actions">
+            {link('/orders/' + id, track, 'primary')}
+            {link('/discover', T('متابعة التسوق', 'Keep shopping'), 'soft')}
+          </div>
         </div>
       )
     if (page === 'orders' && o)
@@ -2311,15 +2701,15 @@ function App() {
             </>,
             'brand',
           )}
-          <nav>
+          <nav onPointerOver={(e) => (e.target as Element).closest('a[href="/studio"]') && warmRoom()}>
             {[
-              ['/', home],
+              ['/rooms/0', home],
               ['/discover', discover],
               ['/studio', studio],
               ['/me', saved],
             ].map(([url, text]) => (
               <React.Fragment key={url}>
-                {link(url, text, path === url || (url === '/' && page === 'rooms') ? 'current' : '')}
+                {link(url, text, path === url || (url === '/rooms/0' && page === 'rooms') ? 'current' : '')}
               </React.Fragment>
             ))}
           </nav>
@@ -2330,7 +2720,7 @@ function App() {
               className="lang"
               onClick={() => {
                 clearTimeout(timer.current)
-                tell('')
+                tell(null)
                 s.en = !en
                 if (page === 'inventory' || page === 'seller') {
                   const next = s.en
@@ -2365,7 +2755,7 @@ function App() {
           )}
         </p>
       )}
-      <main className="wrap">
+      <main className={page ? 'wrap' : ''}>
         {page &&
           page !== 'rooms' &&
           page !== 'studio' &&
@@ -2373,7 +2763,7 @@ function App() {
           page !== 'boards' &&
           page !== 'designs' && (
             <div className="crumb">
-              {link('/', home)} / {page === 'entry-check' ? link('/home-plan', T('خطة البيت','Home plan')) : page === 'room-budget' || page === 'home-plan' ? link('/studio', studio) : link('/discover', discover)}
+              {link('/rooms/0', home)} / {page === 'entry-check' ? link('/home-plan', T('خطة البيت','Home plan')) : page === 'room-budget' || page === 'home-plan' ? link('/studio', studio) : link('/discover', discover)}
             </div>
           )}
         <RefreshBag.Provider value={render}>
@@ -2394,7 +2784,12 @@ function App() {
           </div>
         </div>
       </footer>
-      {toast && <div role="status">{toast}</div>}
+      {toast && (
+        <div role="status">
+          {toast.text}
+          {toast.go && link(toast.go[1], toast.go[0])}
+        </div>
+      )}
     </>
   )
 }
@@ -2406,7 +2801,8 @@ load()
   })
   .finally(async () => {
     // Resolve body text for the saved language while the first view is prepared.
-    document.fonts?.load('400 16px "IBM Plex Sans Arabic"', s.en ? 'DAAR' : 'دَار').catch(() => {})
+    document.fonts?.load('400 16px "Daar Sans"', s.en ? 'DAAR' : 'دَار').catch(() => {})
+    if (rootPage === 'studio' && s.plan.items.length) warmRoom()
     await Promise.all(initialScreens)
     createRoot(document.getElementById('root')!).render(<App />)
     mountCloud({

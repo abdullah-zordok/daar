@@ -47,24 +47,24 @@ export type Item = {
 }
 export type Pin = { u: number; v: number; variantId: number }
 const rows: [string, string, number, number, number, number, number, number, string, number, number][] = [
-  ['كرسي سَكَن', 'Sakan armchair', 0, 120, 94, 86, 78, 0, '#385441', 0.38, 0.61],
-  ['مصباح قمر', 'Qamar floor lamp', 1, 80, 38, 38, 158, 1, '#a43722', 0.705, 0.25],
-  ['خزانة ضلع', 'Ribbed sideboard', 2, 340, 142, 44, 66, 2, '#845138', 0.887, 0.62],
-  ['أريكة أفق', 'Horizon sofa', 0, 690, 240, 90, 80, 0, '#97432b', 0.29, 0.61],
-  ['طاولة مدار', 'Orbit coffee table', 3, 245, 96, 96, 35, 3, '#494744', 0.54, 0.79],
-  ['حوض زيتون', 'Olive planter', 3, 75, 50, 50, 62, 4, '#54483d', 0.91, 0.62],
-  ['مكتب خط', 'Line desk', 2, 470, 160, 72, 75, 2, '#915e40', 0.24, 0.56],
-  ['كرسي عمل', 'Work chair', 0, 220, 60, 60, 108, 0, '#305142', 0.58, 0.47],
-  ['مصباح نقطة', 'Dot lamp', 1, 65, 21, 21, 45, 1, '#ad4535', 0.84, 0.36],
-  ['طاولة لَمّة', 'Gather table', 2, 580, 185, 95, 78, 2, '#935937', 0.41, 0.57],
-  ['كرسي ظل', 'Shade chair', 2, 135, 52, 54, 83, 2, '#343533', 0.86, 0.71],
-  ['ثريّا غصن', 'Branch pendant', 1, 170, 58, 58, 25, 1, '#395342', 0.5, 0.18],
-  ['مقعد عَتَبة', 'Ataba bench', 0, 295, 144, 44, 45, 0, '#ac4720', 0.49, 0.66],
-  ['علّاقة فرع', 'Faraa coat stand', 1, 145, 42, 42, 174, 1, '#232625', 0.831, 0.372],
-  ['طاولة جَرّة', 'Jarra side table', 3, 115, 36, 36, 46, 4, '#34462b', 0.165, 0.744],
-  ['طاولة ضُحى', 'Duha table', 2, 430, 110, 110, 75, 2, '#915336', 0.44, 0.553],
-  ['كرسي وَرَق', 'Waraq chair', 0, 210, 58, 56, 81, 0, '#10503b', 0.781, 0.66],
-  ['معلّقة شَفَق', 'Shafaq pendant', 1, 155, 62, 62, 22, 1, '#b02817', 0.47, 0.213],
+  ['كرسي سَكَن', 'Sakan armchair', 0, 1290, 94, 86, 78, 0, '#385441', 0.38, 0.61],
+  ['مصباح قمر', 'Qamar floor lamp', 1, 420, 38, 38, 158, 1, '#a43722', 0.705, 0.25],
+  ['خزانة ضلع', 'Ribbed sideboard', 2, 2150, 142, 44, 66, 2, '#845138', 0.887, 0.62],
+  ['أريكة أفق', 'Horizon sofa', 0, 3890, 240, 90, 80, 0, '#97432b', 0.29, 0.61],
+  ['طاولة مدار', 'Orbit coffee table', 3, 980, 96, 96, 35, 3, '#494744', 0.54, 0.79],
+  ['حوض زيتون', 'Olive planter', 3, 290, 50, 50, 62, 4, '#54483d', 0.91, 0.62],
+  ['مكتب خط', 'Line desk', 2, 1950, 160, 72, 75, 2, '#915e40', 0.24, 0.56],
+  ['كرسي عمل', 'Work chair', 0, 890, 60, 60, 108, 0, '#305142', 0.58, 0.47],
+  ['مصباح نقطة', 'Dot lamp', 1, 240, 21, 21, 45, 1, '#ad4535', 0.84, 0.36],
+  ['طاولة لَمّة', 'Gather table', 2, 2790, 185, 95, 78, 2, '#935937', 0.41, 0.57],
+  ['كرسي ظل', 'Shade chair', 2, 620, 52, 54, 83, 2, '#343533', 0.86, 0.71],
+  ['ثريّا غصن', 'Branch pendant', 1, 560, 58, 58, 25, 1, '#395342', 0.5, 0.18],
+  ['مقعد عَتَبة', 'Ataba bench', 0, 1150, 144, 44, 45, 0, '#ac4720', 0.49, 0.66],
+  ['علّاقة فرع', 'Faraa coat stand', 1, 390, 42, 42, 174, 1, '#232625', 0.831, 0.372],
+  ['طاولة جَرّة', 'Jarra side table', 3, 450, 36, 36, 46, 4, '#34462b', 0.165, 0.744],
+  ['طاولة ضُحى', 'Duha table', 2, 1890, 110, 110, 75, 2, '#915336', 0.44, 0.553],
+  ['كرسي وَرَق', 'Waraq chair', 0, 690, 58, 56, 81, 0, '#10503b', 0.781, 0.66],
+  ['معلّقة شَفَق', 'Shafaq pendant', 1, 480, 62, 62, 22, 1, '#b02817', 0.47, 0.213],
 ]
 export const pins: Pin[] = rows.map((r, p) => ({ u: r[9], v: r[10], variantId: p * 2 }))
 export const catalog: Item[] = rows.flatMap(([ar, en, s, price, w, d, h, m, color], p) =>
@@ -78,11 +78,30 @@ export const catalog: Item[] = rows.flatMap(([ar, en, s, price, w, d, h, m, colo
     h,
     m,
     color,
-    price: price * 100 + k * 2500,
+    // The larger size costs about an eighth more, rounded to ten riyals.
+    price: (price + k * Math.max(20, Math.round((price * 0.12) / 10) * 10)) * 100,
     stock: p === 11 && k ? 0 : 6 + k,
     days: s + 3,
   })),
 )
+// Prices and delivery of the first demo, in riyals. Saved copies still at these values move to today's.
+export const firstPrices = [120, 80, 340, 690, 245, 75, 470, 220, 65, 580, 135, 170, 295, 145, 115, 430, 210, 155]
+export const firstShipping = [1500, 1000, 2000, 1200]
+export const shippingRates = [9500, 4500, 12000, 6000]
+/** Bring untouched demo prices up to date. A price the seller edited, and every past order, stays as it was. */
+export function reprice(s: State): State {
+  const stale = (v: Item) => {
+    const today = catalog[v.id]?.price
+    return today !== undefined && v.price !== today && v.price === firstPrices[v.p] * 100 + (v.id % 2) * 2500
+  }
+  const cheap = (fee: number, i: number) => fee !== shippingRates[i] && fee === firstShipping[i]
+  if (!s.db.some(stale) && !s.stores.some((t, i) => cheap(t.shipping, i))) return s
+  return {
+    ...s,
+    db: s.db.map((v) => (stale(v) ? { ...v, price: catalog[v.id].price } : v)),
+    stores: s.stores.map((t, i) => (cheap(t.shipping, i) ? { ...t, shipping: shippingRates[i] } : t)),
+  }
+}
 export type Place = { id: number; x: number; z: number; a: number }
 export type Opening = {
   kind: 'door' | 'window'
@@ -146,7 +165,7 @@ export function quote(cart: Cart, db: Item[], stores: Shop[], coupon: boolean) {
   })
 }
 export type Shipment = ReturnType<typeof quote>[number] & { returns?: import('./returns').Claim[] }
-export type Order = { id: number; date: number; parts: Shipment[] }
+export type Order = { id: number; date: number; parts: Shipment[]; arrival?: import('./arrival').Arrival }
 export const sum = (parts: Order['parts']) => parts.reduce((a, p) => a + p.total, 0)
 export function initial() {
   return {
@@ -162,7 +181,7 @@ export function initial() {
     en: false,
     db: structuredClone(catalog),
     stores: shops.map((_, s) => ({
-      shipping: [1500, 1000, 2000, 1200][s],
+      shipping: shippingRates[s],
       rate: 8,
       discount: 0,
       visible: true,
@@ -183,7 +202,7 @@ export function initial() {
   }
 }
 export type State = ReturnType<typeof initial> & {home?: import('./homePlan').House}
-export function confirmOrder(state: State) {
+export function confirmOrder(state: State, arrival?: Order['arrival']) {
   const parts = quote(state.cart, state.db, state.stores, state.coupon)
   if (!parts.length || parts.some((p) => !p.available || p.lines.some((v) => !published(state, v))))
     return false
@@ -192,7 +211,7 @@ export function confirmOrder(state: State) {
     item.stock-=v.qty
     item.stockRevision=(item.stockRevision??0)+1
   }
-  state.orders.unshift({ id: 1001 + state.orders.length, date: Date.now(), parts })
+  state.orders.unshift({ id: 1001 + state.orders.length, date: Date.now(), parts, ...(arrival && { arrival }) })
   state.cart = {}
   state.coupon = false
   return true
@@ -299,7 +318,7 @@ export function supports(base: Place, top: Place, db: Item[]) {
 // v2 stored seller-created items immediately after the 24 original variants.
 // Work on a copy so references shared between the current plan and a saved design move once.
 export function migrate(raw: State): State {
-  if (raw.version === 3) return raw.boards === undefined ? { ...raw, boards: [] } : raw
+  if (raw.version === 3) return reprice(raw.boards === undefined ? { ...raw, boards: [] } : raw)
   if (![1, 2].includes(raw.version) || raw.db.length < 24 || raw.db.length % 2)
     throw Error('Unsupported sample')
   const s = { ...initial(), ...structuredClone(raw), version: 3 }
@@ -327,7 +346,7 @@ export function migrate(raw: State): State {
   s.designs = s.designs.map((d) => ({ ...d, plan: remap(d.plan) }))
   for (const order of s.orders)
     for (const part of order.parts) part.lines = part.lines.map((v) => ({ ...move(v), qty: v.qty }))
-  return s
+  return reprice(s)
 }
 
 export function estimate(s: State, plan: Plan) {

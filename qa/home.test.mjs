@@ -1,3 +1,4 @@
+import './first-prices.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, empty, saveDesign, confirmOrder, sum, quote, boardBag } from '../domain.ts'

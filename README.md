@@ -21,6 +21,14 @@ This portfolio demo runs in the browser. Use sample data only.
 
 The room planner opens as a 3D room on hardware WebGL and as a 2D plan elsewhere. Both edit the same plan. `node qa/room3d-browser.mjs` checks dragging, touch scrolling, undo and the fallbacks against the production build (needs Chrome).
 
+The front page (`/`, `Welcome.tsx`) explains the idea before anything is for sale. The logo opens as a real door, scrolling walks through it into a room, and the same room turns into a 3D view and a measured plan. Its fit tool uses the shop's own rules and hands the chosen room to the planner. The rooms start at `/rooms/0`. Scrolling effects are plain CSS scroll timelines, so browsers without them, and visitors who prefer reduced motion, get a still version of the same page. `node qa/welcome-browser.mjs` checks it, and `node qa/idea-shots.mjs` rebuilds its planner pictures.
+
+An empty plan opens in 2D, so the 3D code loads only once there is something to show or the shopper asks for it. The advanced planner tools are folded under "المزيد من الأدوات" ("More tools").
+
+Every product page has "هل تناسب غرفتي؟" ("Will it fit my room?"). The shopper types the room size, sees the piece to scale in 3D or 2D with the space left around it, and gets smaller alternatives when it is tight. `roomFit.ts` holds the rules and `arrival.ts` works out the simulated delivery days per city. Room size stays in this browser.
+
+Prices are illustrative. `reprice()` moves an older saved copy to the current demo prices, but leaves prices edited in the seller screen and past orders alone.
+
 [Asset credits and licensing](ASSETS.md)
 ## DAAR domain and optional workspace backup
 

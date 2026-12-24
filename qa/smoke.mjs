@@ -49,6 +49,8 @@ try {
       p.screenshot = () => capture()
     }
     p.setDefaultTimeout(12000)
+    // Show the planner tools that are folded away by default.
+    await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
@@ -113,7 +115,7 @@ try {
       await p.close()
       continue
     }
-    await go('/')
+    await go('/rooms/0')
     await p.evaluate(() => document.fonts.ready)
     await p.waitForTimeout(450)
     await snap('home' + width)
@@ -136,7 +138,7 @@ try {
       await p.locator('.pin').nth(i).click()
       await click('dialog .actions button')
     }
-    await click('aside .primary')
+    await click('nav a[href="/studio"]')
     await check()
     await snap('studio' + width)
     await btn('تدوير')
@@ -156,12 +158,16 @@ try {
       await snap('model')
       await btn('المخطط 2D')
     }
-    await click('main .primary')
+    await click('.planBuy .primary')
+    await p.waitForURL('**/cart')
     await check()
     await snap('cart' + width)
     await click('main .primary')
+    await p.waitForURL('**/checkout')
     await check()
+    await p.selectOption('[name=city]', '0')
     await click('main .primary')
+    await p.waitForURL('**/success/1001')
     await click('main .primary')
     await p.waitForSelector('.shipment')
     assert.equal(await p.locator('.shipment').count(), 2)
@@ -218,7 +224,7 @@ try {
     }
     await click('.lang')
     await check()
-    await go('/')
+    await go('/rooms/0')
     await snap('en' + width)
     for (const url of [
       '/discover',
@@ -246,14 +252,14 @@ try {
         await p.keyboard.press('Escape')
       }
     }
-    await go('/')
+    await go('/rooms/0')
     await btn('Design this room')
     await p.waitForSelector('button.line')
     await check()
     assert.equal(await p.locator('button.line').count(), 3)
     await btn('Undo')
     assert.equal(await p.locator('button.line').count(), 2)
-    await go('/')
+    await go('/rooms/0')
     await btn('Design this room')
     await p.waitForSelector('button.line')
     await p.locator('[name=budget]').fill('500')
@@ -343,10 +349,13 @@ try {
     if (width === 390) await btn('Decrease')
     await go('/products/37')
     await btn('Add to bag')
+    // Adding stays on the product page and offers the bag.
+    await click('[role=status] a[href="/cart"]')
     await btn('Checkout')
+    await p.selectOption('[name=city]', '0')
     await btn('Confirm demo order')
     await p.getByText('Order confirmed').waitFor()
-    assert.match(await p.locator('main').innerText(), /187.50/)
+    assert.match(await p.locator('main').innerText(), /267.50/)
     await go('/admin')
     await click('.editor summary')
     await p.locator('.editor input').first().fill('43')
@@ -355,7 +364,7 @@ try {
     await check()
     await p.locator('.editor').scrollIntoViewIfNeeded()
     await snap('editor' + width)
-    await go('/')
+    await go('/rooms/0')
     assert.equal(
       await p
         .locator('.pin')

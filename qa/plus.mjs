@@ -39,7 +39,7 @@ export async function plus({ p, width, go, check, click }) {
       for (const key of [name + '-' + tag, alias].filter(Boolean))
         await p.screenshot({ path: path.join(dir, key + '.png') })
     }
-    await go('/')
+    await go('/rooms/0')
     const s = initial()
     s.en = en
 

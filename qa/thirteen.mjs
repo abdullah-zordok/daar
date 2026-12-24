@@ -37,6 +37,8 @@ try {
       p.screenshot = () => capture()
     }
     p.setDefaultTimeout(12000)
+    // Show the planner tools that are folded away by default.
+    await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
@@ -65,12 +67,12 @@ try {
       await snap(name)
     }
 
-    await go('/')
+    await go('/rooms/0')
     for (const i of [0, 1]) {
       await p.locator('.pin').nth(i).click()
       await click('dialog .actions button')
     }
-    await click('aside .primary')
+    await click('nav a[href="/studio"]')
     await p.locator('button.line').first().click()
     if (mode === 'before') {
       await shot('before', '.board')
@@ -141,10 +143,10 @@ try {
       if (mode === 'edge') await shot('edge', '.gaugeTop')
       await btn('Undo')
       assert.equal(await gap('right'), 6)
-      await move(4)
+      await tap('.pieceTools button')
       assert.equal(await gap('right'), 14)
       await btn('Undo')
-      await move(5)
+      await p.locator('.pieceTools button').last().tap()
       assert.equal(await gap('right'), 232)
       await btn('Undo')
       assert.equal(await gap('right'), 6)
@@ -165,6 +167,8 @@ try {
       await loc('button.line').first().tap()
       await tap('[data-side=right]')
       assert.ok(Math.abs((await gap('right')) - 117) <= 2)
+      // Selecting a side below the plan may scroll it out of view.
+      await loc('.board').evaluate((el) => el.scrollIntoView({ block: 'center' }))
       const line = await loc('.gapMarker path').first().boundingBox()
       await p.touchscreen.tap(line.x + line.width / 2, line.y + line.height / 2)
       assert.ok((await gap('right')) < 30)

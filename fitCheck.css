@@ -1,0 +1,108 @@
+dialog:has(.fitCheck) {
+  width: min(720px, 94vw);
+  max-height: 94dvh;
+}
+.fitCheck {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.fitCheck > * {
+  min-width: 0;
+}
+.fitCheck .viewSwitch {
+  margin-top: 0;
+}
+.fitCheck .viewSwitch button {
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+}
+.fitCheck .viewSwitch button[aria-pressed='true'] {
+  background: var(--green);
+  color: #fff;
+}
+.fitSize {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+.fitSize > div {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fitSize .stepper input[type='number'] {
+  width: 76px;
+  font-size: 16px;
+}
+.fitAnswer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: var(--pale);
+  color: var(--green);
+}
+.fitAnswer > svg {
+  width: 26px;
+  height: 26px;
+}
+.fitAnswer strong,
+.fitAnswer span {
+  display: block;
+}
+.fitAnswer strong {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.fitAnswer span {
+  color: #374e45;
+  font-size: 15px;
+}
+.fitAnswer.tight {
+  background: #fbf3e2;
+  color: #79510a;
+}
+.fitAnswer.big {
+  background: #fff0ed;
+  color: #972f19;
+}
+.fitStage {
+  position: relative;
+}
+.fitStage :is(.viewport canvas, .viewport.loading) {
+  height: clamp(250px, 40dvh, 400px);
+}
+.fitStage .board {
+  max-height: 40dvh;
+  height: auto;
+}
+.fitView {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  padding: 6px 12px;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+}
+.fitCheck .stepper button {
+  justify-content: center;
+}
+@media (max-width: 600px) {
+  dialog:has(.fitCheck) .pad {
+    padding: 14px;
+  }
+  .fitSize {
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .fitSize .stepper input[type='number'] {
+    width: 62px;
+  }
+}

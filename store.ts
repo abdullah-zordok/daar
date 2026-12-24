@@ -1,5 +1,6 @@
 import { validBoards, validOpenings, rooms, migrate, initial, catalog, pins, fit, type State } from './domain'
 import { validReturns } from './returns'
+import { validArrival } from './arrival'
 let db: IDBDatabase
 let writable = false
 // A legacy full-record save must never replay inventory from an older tab.
@@ -73,6 +74,7 @@ function valid(s: State) {
     s.orders.every(
       (o) =>
         Number.isFinite(o.date) &&
+        validArrival(o.arrival) &&
         o.parts.every((p) => validReturns(p) && p.lines.every((v) => s.db[v.id] && v.name) && s.stores[p.s]),
     )
   )

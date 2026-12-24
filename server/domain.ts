@@ -5,6 +5,7 @@ import {
   pins,
   shops,
   rooms,
+  firstShipping,
   key,
   quote,
   sum,
@@ -16,6 +17,7 @@ import {
 } from '../domain.ts'
 import { validReturns, claimValue, retained } from '../returns.ts'
 import { snapshot } from '../snapshot.ts'
+import { validArrival } from '../arrival.ts'
 
 const nat = z.int().nonnegative(),
   pos = z.int().positive(),
@@ -102,7 +104,12 @@ const schema = z.object({
     .array(z.object({ variantId: nat, u: z.number().min(0).max(1), v: z.number().min(0).max(1) }))
     .length(pins.length),
   cart: z.record(z.string().regex(/^\d+-\d+$/), qty),
-  orders: z.array(z.object({ id: pos, date: nat, parts: z.array(shipment).min(1).max(4) })),
+  orders: z.array(z.object({
+    id: pos,
+    date: nat,
+    parts: z.array(shipment).min(1).max(4),
+    arrival: z.object({ city: nat, day: nat, slot: nat }).optional(),
+  })),
   reviews: z.record(
     z.string().regex(/^\d+$/),
     z.object({ status: z.enum(['approved', 'pending', 'rejected']), reason: z.string() }),
@@ -172,7 +179,9 @@ export function project(
       )
     else check(v.model !== undefined && s.reviews[v.p], 'Missing listing')
   })
-  s.stores.forEach((t, i) => check(t.shipping === base.stores[i].shipping, 'Shipping mismatch'))
+  // Copies saved before the delivery rates changed remain valid.
+  const shippingOk = (fee: number, i: number) => fee === base.stores[i].shipping || fee === firstShipping[i]
+  s.stores.forEach((t, i) => check(shippingOk(t.shipping, i), 'Shipping mismatch'))
   check(
     s.points.every((p, i) => p.variantId === pins[i].variantId) &&
       s.covers.length === rooms.length &&
@@ -202,7 +211,12 @@ export function project(
   for (const [i, o] of s.orders.entries()) {
     check(o.id === 1000 + s.orders.length - i, 'Invalid order sequence')
     const old = history.get(o.id)
-    if (old) check(old.date === o.date && old.parts.length === o.parts.length, 'Changed order')
+    check(validArrival(o.arrival), 'Invalid delivery')
+    if (old)
+      check(
+        old.date === o.date && old.parts.length === o.parts.length && same(old.arrival, o.arrival),
+        'Changed order',
+      )
     unique(o.parts.map((p) => p.s))
     for (const p of o.parts) {
       const prior = old?.parts.find((t) => t.s === p.s)
@@ -232,7 +246,7 @@ export function project(
         })
       }
       check(
-        p.shipping === base.stores[p.s].shipping &&
+        shippingOk(p.shipping, p.s) &&
           rate(gross, p.cut, 80) &&
           rate(gross - p.cut, p.fee, 100) &&
           p.total === gross - p.cut + p.shipping,

@@ -37,6 +37,8 @@ try {
       p.screenshot = () => capture()
     }
     p.setDefaultTimeout(6500)
+    // Show the planner tools that are folded away by default.
+    await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
@@ -62,20 +64,24 @@ try {
       await check()
       await snap(name)
     }
-    await go('/')
+    await go('/rooms/0')
     await click('.pin')
     await click('dialog .actions button')
-    await click('aside .primary')
+    await click('nav a[href="/studio"]')
     for (const name of ['جلسة الشرفة', 'ركن القراءة']) {
       await btn('حفظ باسم')
       await p.fill('[name=title]', name)
       await click('.saveForm button')
       await p.waitForSelector('.saveForm', { state: 'detached' })
     }
-    await click('main .primary')
+    await click('.planBuy .primary')
+    await p.waitForURL('**/cart')
     await btn('زيادة')
     await click('main .primary')
+    await p.waitForURL('**/checkout')
+    await p.selectOption('[name=city]', '0')
     await click('main .primary')
+    await p.waitForURL('**/success/1001')
     await click('main .primary')
     await click('main a[href="/seller"]')
     for (let i = 0; i < 3; i++) await click('.shipment button')
@@ -129,7 +135,7 @@ try {
       await click('.startReturn')
       await p.selectOption('[name=reason]', '1')
       await loc('[data-unit="1"]').press('Space')
-      assert.match(await loc('.unitImpact').innerText(), /135/)
+      assert.match(await loc('.unitImpact').innerText(), /1,385/)
       if (mode === 'final') {
         assert.match(await loc('.unitGap b').innerText(), /15/)
         assert.ok(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches))
@@ -167,6 +173,8 @@ try {
       await click('.planTitle button')
       for (let i = 0; i < 2; i++) {
         await p.locator('.design .stLaunch').nth(i).click()
+        // The stage planner is fetched on first use.
+        await p.waitForSelector('.staging .stMap')
         assert.equal(await p.locator('.staging>.delAlert').count(), i === 0 ? 1 : 0)
         assert.equal(await p.locator('.stMap .owned[role=button]').count(), i)
         assert.equal(await loc('.stMsg').innerText(), '')

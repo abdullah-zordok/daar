@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build && npm run build:api",
     "dev": "node qa/dev.mjs",
-    "test": "node --experimental-strip-types --test qa/domain.mjs",
+    "test": "node --experimental-strip-types --test qa/domain.mjs qa/shop.test.mjs",
     "build:api": "tsc -p tsconfig.backend.json && node server/build.mjs",
     "test:api": "node --experimental-strip-types --test qa/domain-cloud.test.mjs && node --experimental-strip-types qa/cloud.mjs",
     "preview:api": "node server/preview.mjs"

@@ -4,6 +4,8 @@ export async function round3({ p, width, go, check, click, btn }) {
   const shot = async (name) => {
     await p.evaluate(async () => {
       await document.fonts.ready
+      // Photos far below the fold load lazily, so ask for them before waiting.
+      for (const img of document.images) img.loading = 'eager'
       await Promise.all([...document.images].map((img) => img.decode().catch(() => {})))
     })
     await p.waitForTimeout(340)
@@ -43,12 +45,12 @@ export async function round3({ p, width, go, check, click, btn }) {
   await top()
   await shot('breakfastModel' + width)
   await btn('المخطط 2D')
-  await p.locator('[name=budget]').fill('750')
+  await p.locator('[name=budget]').fill('3000')
   await p.locator('button.line').nth(1).click()
   await click('.swapOpen')
   await p.locator('.swap select').selectOption('20')
   await shot(width === 1440 ? 'feature' : width === 390 ? 'feature-mobile' : 'swap' + width)
-  assert.match(await p.locator('.swStatus').innerText(), /٩٠/)
+  assert.match(await p.locator('.swStatus').innerText(), /١٦٥/)
   await p.keyboard.press('Escape')
   assert.match(await p.locator('button.line').nth(1).innerText(), /كرسي وَرَق/)
   async function apply() {
@@ -75,16 +77,18 @@ export async function round3({ p, width, go, check, click, btn }) {
   await p.locator('.swap select').selectOption('32')
   await shot('english' + width)
   await btn('Cancel')
-  await click('main .primary')
-  assert.match(await p.locator('main').innerText(), /750/)
+  await click('.planBuy .primary')
+  await p.waitForURL('**/cart')
+  assert.match(await p.locator('main').innerText(), /3,155/)
   await btn('Checkout')
+  await p.selectOption('[name=city]', '0')
   await btn('Confirm demo order')
   await click('main .primary')
   await p.waitForSelector('.shipment')
   assert.equal(await p.locator('.shipment').count(), 2)
   await shot('order' + width)
   await go('/orders/1001')
-  assert.match(await p.locator('main').innerText(), /750/)
+  assert.match(await p.locator('main').innerText(), /3,155/)
   await p.emulateMedia({ reducedMotion: 'reduce' })
   await go('/discover')
   assert.equal(await p.locator('.journal').evaluate((el) => getComputedStyle(el).animationName), 'none')

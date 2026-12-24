@@ -25,7 +25,7 @@ export async function round4({ p, width, go, check, click, btn }) {
   ]
   legacy.designs = [{ name: 'ركن قديم', plan: structuredClone(legacy.plan) }]
   assert.equal(legacy.plan.openings, undefined)
-  await go('/')
+  await go('/rooms/0')
   await p.evaluate(
     (data) =>
       new Promise((resolve, reject) => {

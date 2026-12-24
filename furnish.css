@@ -192,7 +192,7 @@
 }
 .sheetBrand {
   font:
-    700 36px/1 'Noto Naskh Arabic',
+    700 36px/1 'Daar Naskh', 'Noto Naskh Arabic',
     serif;
   flex: none;
 }

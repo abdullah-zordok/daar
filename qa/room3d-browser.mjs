@@ -106,6 +106,8 @@ try {
       })
       const p = await context.newPage()
       p.setDefaultTimeout(9000)
+      // Show the planner tools that are folded away by default.
+      await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
       watch(p)
       const t = tools(p, touch),
         T = (ar, english) => (en ? english : ar),
@@ -226,9 +228,11 @@ try {
       await button(T('تراجع', 'Undo')).click()
 
       if (!touch) {
-        await p.mouse.move(edge.x, edge.y)
+        // Focusing the plan above may have scrolled the page.
+        const held = await t.at(105, 150)
+        await p.mouse.move(held.x, held.y)
         await p.mouse.down()
-        await p.mouse.move(edge.x + 60, edge.y + 60, { steps: 4 })
+        await p.mouse.move(held.x + 60, held.y + 60, { steps: 4 })
         await p.keyboard.press('Escape')
         await p.mouse.up()
         assert.deepEqual(await t.items(), start, 'Escape cancels')

@@ -1,0 +1,648 @@
+/* Shopping journey: room page, catalogue, planner, checkout and order pages. Loaded last on purpose. */
+[role='status']:has(a) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: auto;
+}
+[role='status'] a {
+  color: #8fe3c8;
+  font-weight: 600;
+  padding: 8px 0;
+  white-space: nowrap;
+}
+body:has(.planBuy) [role='status'] {
+  bottom: 96px;
+}
+
+/* Room page */
+.hero .compose {
+  justify-content: flex-start;
+  color: white;
+  margin-top: 0;
+}
+.roomSet {
+  margin-top: 10px;
+  min-height: 52px;
+  justify-content: flex-start;
+  border-color: transparent;
+}
+.roomSet bdi {
+  margin-inline-start: auto;
+}
+.roomLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin-top: 8px;
+}
+.roomLinks .textlink {
+  gap: 7px;
+  font-size: 15px;
+}
+
+/* Catalogue */
+.find {
+  width: 100%;
+  min-height: 54px;
+  margin: 14px 0 14px;
+  padding-inline: 18px;
+  font-size: 17px;
+  border-color: #8a9e96;
+  border-radius: 10px;
+}
+.find::placeholder {
+  color: #52665e;
+  opacity: 1;
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kinds button {
+  gap: 8px;
+  border-radius: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding-inline: 16px;
+}
+.kinds span {
+  font-size: 13px;
+  font-weight: 400;
+  color: #52665e;
+}
+.kinds [aria-pressed='true'],
+.kinds [aria-pressed='true'] span {
+  background: var(--green);
+  color: white;
+}
+.refine {
+  margin-top: 12px;
+}
+.refine summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 2px;
+  min-height: 44px;
+  background: none;
+  color: var(--green);
+  font-weight: 600;
+  list-style: none;
+}
+.refine summary::-webkit-details-marker {
+  display: none;
+}
+.refine em {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green);
+  color: white;
+  font-size: 13px;
+}
+.refine .filters {
+  margin: 0;
+  padding-block: 12px;
+  border-bottom: 0;
+}
+.found {
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+.found small {
+  margin: 0;
+}
+.found button {
+  border: 0;
+  padding: 4px 0;
+  background: none;
+}
+.found + .catalog {
+  margin-top: 6px;
+}
+.noResults {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 48px 16px;
+}
+.noResults > svg {
+  width: 36px;
+  height: 36px;
+  color: var(--green);
+}
+.noResults h2 {
+  font-size: 26px;
+  margin-top: 12px;
+}
+.journal {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.catalog article > .row {
+  gap: 8px;
+}
+
+/* Product */
+.bagNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--green);
+  font-weight: 600;
+}
+.bagNote .textlink {
+  margin-inline-start: auto;
+  gap: 6px;
+}
+
+.productInfo > .fitOpen {
+  width: 100%;
+  justify-content: center;
+  min-height: 50px;
+  margin-top: 12px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-weight: 600;
+}
+/* Prices stay in the text face. The heading face sets the thousands mark too high. */
+.pieceHeading h2,
+.narrow > h2.row bdi {
+  font-family: 'Daar Sans', 'IBM Plex Sans Arabic', Arial, sans-serif;
+  font-weight: 600;
+}
+
+/* Planner */
+.roomStarts {
+  margin: 8px 0 22px;
+}
+.roomStarts h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.roomStarts > div {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+.roomStarts button {
+  display: grid;
+  gap: 8px;
+  padding: 0 0 10px;
+  overflow: hidden;
+  font-weight: 600;
+  text-align: center;
+}
+.roomStarts img {
+  aspect-ratio: 1.5;
+  border-radius: 0;
+}
+.plannerBox {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.plannerBox summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  margin: 0;
+  padding: 8px 14px;
+  background: none;
+  font-weight: 600;
+  list-style: none;
+}
+.plannerBox summary::-webkit-details-marker {
+  display: none;
+}
+.plannerBox summary > svg {
+  color: var(--green);
+}
+.plannerBox summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-inline-start: 6px;
+  border: solid var(--green);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-3px) rotate(45deg);
+}
+.plannerBox[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.plannerBox summary bdi {
+  margin-inline-start: auto;
+  color: #43544d;
+  font-weight: 400;
+}
+.plannerBox summary:not(:has(bdi))::after {
+  margin-inline-start: auto;
+}
+.drawing .plannerBox.plannerBox > :not(summary) {
+  margin-inline: 14px;
+}
+.drawing .plannerBox.plannerBox > :last-child {
+  margin-bottom: 12px;
+}
+.plannerBox .openingTools {
+  margin-bottom: 12px;
+}
+.drawing .mover {
+  justify-content: center;
+}
+.mover bdi {
+  margin-inline-start: 12px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.pieceTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--pale);
+}
+.pieceTools > span {
+  flex: 1;
+  min-width: 0;
+}
+.pieceTools strong {
+  display: block;
+  line-height: 1.4;
+}
+.pieceTools small {
+  margin: 0 !important;
+}
+.pieceTools button {
+  margin: 0;
+  gap: 7px;
+  padding: 7px 14px;
+  font-size: 15px;
+}
+.planSave {
+  justify-content: flex-end;
+}
+.planSave button {
+  min-width: 112px;
+  justify-content: center;
+}
+.drawing .boardHint {
+  margin-top: 8px;
+}
+.planBuy {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--pale);
+}
+.planBuy span bdi {
+  font-size: 22px;
+  color: var(--green);
+}
+.planBuy .primary {
+  flex: 1;
+  min-height: 54px;
+}
+.budget {
+  border-bottom: 0;
+}
+
+/* Checkout and orders */
+.stages {
+  display: flex;
+  list-style: none;
+  margin: 14px 0 26px;
+  padding: 0;
+}
+.stages li {
+  flex: 1;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 14px;
+  text-align: center;
+  color: #52665e;
+}
+.stages span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid #8a9e96;
+  border-radius: 50%;
+  background: white;
+  font-weight: 600;
+  z-index: 1;
+}
+.stages svg {
+  width: 17px !important;
+  height: 17px !important;
+  stroke-width: 2.6;
+}
+.stages li + li::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  inset-inline: -50% 50%;
+  border-top: 2px solid var(--line);
+}
+.stages .past,
+.stages [aria-current] {
+  color: var(--green);
+  font-weight: 600;
+}
+.stages .past span,
+.stages [aria-current] span {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.stages .past + li::before {
+  border-color: var(--green);
+}
+.shipment .stages {
+  margin: 18px 0 8px;
+}
+.deliver {
+  gap: 18px;
+  margin: 0 0 8px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.deliver h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 25px;
+}
+.deliver h2 svg {
+  color: var(--green);
+}
+.deliver > label {
+  font-weight: 600;
+}
+.deliver select {
+  flex: 1;
+  max-width: 340px;
+  min-height: 50px;
+  font-size: 16px;
+  border-color: #8a9e96;
+}
+.deliver fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.deliver legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.deliver small {
+  margin: 0;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.choices label {
+  position: relative;
+}
+.choices input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choices span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 6px 8px;
+  border: 1px solid #8a9e96;
+  border-radius: 8px;
+  text-align: center;
+}
+.choices span bdi {
+  font-weight: inherit;
+}
+.choices input:checked + span {
+  border-color: var(--green);
+  background: var(--pale);
+  color: var(--green);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.choices input:focus-visible + span {
+  outline: 3px solid #147aab;
+  outline-offset: 2px;
+}
+.arrivalLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--green);
+}
+.arrivalLine bdi,
+.arrivalCard bdi {
+  font-weight: inherit;
+}
+.orderDone {
+  text-align: center;
+}
+.doneMark {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  background: var(--green);
+  color: white;
+}
+.doneMark svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 2.4;
+}
+.arrivalCard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--pale);
+  color: var(--green);
+  text-align: start;
+}
+.arrivalCard > svg {
+  width: 34px;
+  height: 34px;
+}
+.arrivalCard strong,
+.arrivalCard span {
+  display: block;
+}
+.arrivalCard strong {
+  font-size: 21px;
+  line-height: 1.45;
+}
+.arrivalCard span {
+  color: #374e45;
+}
+.orderItems {
+  margin: 20px 0;
+  text-align: start;
+}
+.orderDone .actions {
+  justify-content: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doneMark {
+    animation: done-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  }
+}
+@keyframes done-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero .pieceBar {
+    display: none;
+  }
+  .roomStarts > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .planBuy {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    border-radius: 0;
+    border-top: 1px solid var(--line);
+    background: white;
+    padding: 10px 4vw max(10px, env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 22px #17211d14;
+  }
+  .planBuy .primary {
+    min-height: 50px;
+  }
+  body:has(.planBuy) footer {
+    padding-bottom: 104px;
+  }
+}
+@media (max-width: 600px) {
+  .find {
+    min-height: 50px;
+    font-size: 16px;
+    margin-block: 8px 10px;
+  }
+  /* One swipeable line keeps the first pieces on screen. */
+  .kinds {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -4vw;
+    padding-inline: 4vw;
+  }
+  .kinds::-webkit-scrollbar {
+    display: none;
+  }
+  .refine {
+    margin-top: 4px;
+  }
+  .journal {
+    margin-top: 36px;
+    padding-top: 22px;
+  }
+  .catalog article > .row .icon.icon {
+    position: static;
+  }
+  .catalog article > .row .icon.icon:last-child {
+    position: absolute;
+    inset-inline-end: 5px;
+    top: 5px;
+  }
+  .catalog article > .row button:first-child svg {
+    display: none;
+  }
+  .roomStarts button {
+    font-size: 13px;
+    padding-bottom: 8px;
+    gap: 6px;
+  }
+  .roomStarts h2 {
+    font-size: 21px;
+  }
+  .pieceTools {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .pieceTools button {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .pieceTools .swapOpen {
+    display: flex;
+    width: 46px;
+  }
+  .pieceTools button span {
+    display: none;
+  }
+  .planSave button {
+    flex: 1;
+  }
+  .drawing .plannerBox.plannerBox > :not(summary) {
+    margin-inline: 10px;
+  }
+  .mover bdi {
+    display: none;
+  }
+  .deliver {
+    padding: 16px 14px;
+  }
+  .deliver > label {
+    display: grid;
+    gap: 7px;
+  }
+  .deliver select {
+    width: 100%;
+    max-width: none;
+  }
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stages li {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .productDetail .zoom {
+    width: min(100%, 40svh);
+  }
+}

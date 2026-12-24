@@ -8,7 +8,7 @@
   --line: #dce2df;
   --pale: #edf4f1;
   font:
-    16px/1.6 'IBM Plex Sans Arabic',
+    16px/1.6 'Daar Sans', 'IBM Plex Sans Arabic',
     Arial,
     sans-serif;
   color: var(--ink);
@@ -87,7 +87,7 @@ p {
 h1,
 h2,
 .brand {
-  font-family: 'Noto Naskh Arabic', Georgia, serif;
+  font-family: 'Daar Naskh', 'Noto Naskh Arabic', Georgia, serif;
   font-weight: 700;
   line-height: 1.35;
 }

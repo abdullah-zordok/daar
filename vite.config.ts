@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite'
-import { coverSizes, roomSources } from './roomImages'
+import { coverSizes, roomSources, welcomeSizes } from './roomImages'
+import { hero } from './welcomeCopy'
+import { detailSet, detailSizes } from './productImage'
 
 export default defineConfig({
   plugins: [
@@ -9,9 +11,14 @@ export default defineConfig({
         // Serialize only the candidate lists, using exactly the widths React renders.
         const sources = {
           sizes: coverSizes,
+          welcomeSizes,
           sets: Array.from({ length: 6 }, (_, n) => roomSources(n).srcSet),
+          pieceSizes: detailSizes,
+          pieces: Array.from({ length: 18 }, (_, n) => detailSet(n)),
         }
-        return html.replace('/* room preload */ null', JSON.stringify(sources))
+        return html
+          .replace('/* room preload */ null', JSON.stringify(sources))
+          .replace('/* welcome copy */ null', JSON.stringify(hero))
       },
     },
   ],

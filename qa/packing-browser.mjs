@@ -25,6 +25,8 @@ try {
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.setDefaultTimeout(6000)
+      // Show the planner tools that are folded away by default.
+      await page.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
       const tag = (en ? 'en' : 'ar') + width
       const go = async (path, sel) => {
         await page.goto(url + path)
@@ -193,7 +195,7 @@ try {
       await page.waitForSelector('.create')
       await go('/admin', '.queue')
       await page.waitForSelector('.editor')
-      await go('/', '.scene > img[data-ready]')
+      await go('/rooms/0', '.scene > img[data-ready]')
       assert.ok(
         await page.evaluate(
           () =>

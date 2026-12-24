@@ -25,6 +25,8 @@ try {
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.setDefaultTimeout(6000)
+      // Show the planner tools that are folded away by default.
+      await page.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
       const tag = (en ? 'en' : 'ar') + width
       const go = async (path, sel) => {
         await page.goto(url + path)
@@ -201,7 +203,7 @@ try {
           await gate
           await r.continue()
         })
-        await page.goto(url, { waitUntil: 'commit' })
+        await page.goto(url + (url.endsWith('/') ? '' : '/') + 'rooms/0', { waitUntil: 'commit' })
         const cover = page.locator('.scene > img')
         await cover.waitFor()
         await cover.evaluate((img) => img.decode())
@@ -213,7 +215,7 @@ try {
         for (const k of ['x', 'y', 'width', 'height'])
           assert.ok(Math.abs(opening[k] - final[k]) < 1, tag + ' cover ' + k + ' ' + opening[k] + ' → ' + final[k])
         await page.unrouteAll()
-      } else await go('/', '.scene > img[data-ready]')
+      } else await go('/rooms/0', '.scene > img[data-ready]')
       assert.ok(
         await page.evaluate(
           () =>

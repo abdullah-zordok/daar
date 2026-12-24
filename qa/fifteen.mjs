@@ -38,6 +38,8 @@ try {
       p.screenshot = () => capture()
     }
     p.setDefaultTimeout(12000)
+    // Show the planner tools that are folded away by default.
+    await p.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
@@ -66,7 +68,7 @@ try {
       await snap(name)
     }
 
-    await go('/')
+    await go('/rooms/0')
 
     await click('footer a[href="/seller"]')
     if (mode === 'before') {
@@ -170,11 +172,13 @@ try {
         await visit('/checkout')
         assert.equal((await state()).cart['0-0'], 1)
       } else {
-        await second.getByText('Added to bag').waitFor()
+        await second.locator('[role=status] a[href="/cart"]').click()
+        await second.waitForURL('**/cart')
         await second.locator('main button.primary.wide').click()
         await second.waitForURL('**/checkout')
       }
       await second.check('main input[type=checkbox]')
+      await second.selectOption('[name=city]', '0')
       await second.locator('main .primary').first().click()
       await second.waitForURL('**/success/1001')
       let pre = await state()

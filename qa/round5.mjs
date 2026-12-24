@@ -40,10 +40,11 @@ export async function round5({ p, width, go, check, click }) {
     s.en = en
     s.stores[0].discount = 10
     s.cart = { '0-0': 3, '0-6': 1, '1-2': 1 }
-    await go('/')
+    await go('/rooms/0')
     await state(s)
     await go('/checkout')
     await p.check('main input[type=checkbox]')
+    await p.selectOption('[name=city]', '0')
     await click('main .primary')
     await p.waitForURL('**/success/1001')
     await go('/seller')
@@ -91,7 +92,7 @@ export async function round5({ p, width, go, check, click }) {
     assert.equal(await loc('[name=qty]').inputValue(), '4')
     await go('/seller')
     assert.equal(await loc('[name=qty]').inputValue(), '4')
-    assert.match(await loc('.retained strong').innerText(), en ? /670.68/ : /٦٧٠٫٦٨/)
+    assert.match(await loc('.retained strong').innerText(), en ? /4,289.04/ : /٤٬٢٨٩٫٠٤/)
     await check()
     await go('/orders/1001')
     await p.waitForSelector('.received')
@@ -105,7 +106,7 @@ export async function round5({ p, width, go, check, click }) {
       [first, second] = data.orders[0].parts
     assert.deepEqual(second, original.parts[1])
     assert.deepEqual(first.lines, original.parts[0].lines)
-    assert.equal(first.cut, 10500)
+    assert.equal(first.cut, 77600)
     assert.equal(data.db[0].stock, 4)
     assert.equal(data.db[2].stock, 5)
     await request('6', '1', false)

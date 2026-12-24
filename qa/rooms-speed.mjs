@@ -21,6 +21,8 @@ try {
     })
     const page = await ctx.newPage()
     page.setDefaultTimeout(6000)
+    // Show the planner tools that are folded away by default.
+    await page.addInitScript(() => sessionStorage.setItem('daar-planner-tools', 'all'))
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     const loc = (selector) => page.locator(selector).first()

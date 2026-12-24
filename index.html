@@ -5,17 +5,22 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script>
       // Start the landing image in parallel with React, using the same responsive source.
-      const room = location.pathname === '/' ? 0 : /^\/rooms\/([0-5])\/?$/.exec(location.pathname)?.[1]
+      const welcome = location.pathname === '/'
+      const room = welcome ? 0 : /^\/rooms\/([0-5])\/?$/.exec(location.pathname)?.[1]
+      const piece = /^\/products\/(\d+)\/?$/.exec(location.pathname)?.[1]
       let photo
-      if (room != null) {
+      if (room != null || piece < 36) {
         const cover = document.createElement('link')
         cover.rel = 'preload'
         cover.as = 'image'
         const sources = /* room preload */ null
-        cover.imageSrcset = sources.sets[room]
-        cover.imageSizes = sources.sizes
+        cover.imageSrcset = room != null ? sources.sets[room] : sources.pieces[piece >> 1]
+        cover.imageSizes = welcome ? sources.welcomeSizes : room != null ? sources.sizes : sources.pieceSizes
         cover.fetchPriority = 'high'
         document.head.append(cover)
+      }
+      if (room != null && !welcome) {
+        const cover = document.head.lastElementChild
         // Start image decoding while the application and local data load.
         photo = new Image()
         photo.alt = ''
@@ -24,7 +29,7 @@
         // The wordmark uses this face in either language. Let the cover
         // finish first so fonts don't compete with its initial request.
         photo.decode()
-          .then(() => document.fonts?.load('700 32px "Noto Naskh Arabic"', 'دَار'))
+          .then(() => document.fonts?.load('700 32px "Daar Naskh"', 'دَار'))
           .catch(() => {})
       }
     </script>
@@ -53,6 +58,23 @@
           document.getElementById('root').append(preview)
         }
         photo = null
+        // The front page: the logo at full size with its door still closed. React opens it.
+        if (welcome) {
+          let en = false
+          try {
+            en = localStorage.getItem('daar-lang') === 'en'
+          } catch {}
+          document.documentElement.lang = en ? 'en' : 'ar'
+          document.documentElement.dir = en ? 'ltr' : 'rtl'
+          const copy = /* welcome copy */ null
+          const front = document.createElement('main')
+          front.innerHTML =
+            '<div class="welcome"><section class="w-hero"><div class="w-stage"><div class="w-portal"><div class="w-ring"></div><div class="w-leaf w-shut"></div></div>' +
+            '<div class="w-intro"><h1></h1><p></p><div class="w-acts"><a class="primary" href="/rooms/0"></a><a class="w-ghost" href="#fit"></a></div></div></div></section></div>'
+          const words = [copy.title, copy.text, copy.enter, copy.measure]
+          front.querySelectorAll('h1, p, a').forEach((el, i) => (el.textContent = words[i][+en]))
+          document.getElementById('root').append(front)
+        }
       </script>
     </div>
     <script type="module" src="/main.tsx"></script>

@@ -35,3 +35,9 @@
 - `planks.webp` من Wood Floor: https://polyhaven.com/a/wood_floor
 
 بيئة الإضاءة RoomEnvironment وأدوات الهندسة من أمثلة Three.js برخصة MIT.
+
+## نسخ العرض الخفيفة
+
+- ملفات `public/*.avif` نسخ مضغوطة من صور WebP الموجودة بجوارها، وملفات `public/p*-large.avif` مقتطفات أكبر من مشاهد الغرف الأصلية نفسها لصفحة المنتج. يولّدها `node qa/avif.mjs` باستخدام Sharp. لا صور جديدة ولا مصادر إضافية، وتظل ملفات WebP هي البديل للمتصفحات التي لا تدعم AVIF.
+- ملفات `fonts/*.woff2` مجموعات محارف مختصرة من IBM Plex Sans Arabic وNoto Naskh Arabic. سُمّيت داخل الموقع `Daar Sans` و`Daar Naskh` لأنها نسخ معدّلة، وتبقى برخصة SIL OFL 1.1 نفسها. الحقوق لشركة IBM وThe Noto Project Authors. الخطوط الكاملة من Fontsource تُحمّل فقط عند ظهور حرف خارج المجموعة المختصرة.
+- ملفات `public/idea-*` لقطات من مخطط دَار نفسه لغرفة ركن القراءة، يعيد إنشاءها `node qa/idea-shots.mjs`.

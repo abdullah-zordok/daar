@@ -71,7 +71,7 @@ export function Furnish({ s, param = '', plan, T, N, money, size, nav, commit, e
           <p>{T('ابدأ من صورة غرفة أو افتح تصميمًا في المخطط.', 'Start with a room or open a saved plan.')}</p>
         )}
         <div className="actions">
-          <button className="primary" onClick={() => nav('/')}>
+          <button className="primary" onClick={() => nav('/rooms/0')}>
             {T('الغرف', 'Rooms')}
           </button>
           <button onClick={() => nav('/studio')}>{T('مخطط الغرفة', 'Room planner')}</button>

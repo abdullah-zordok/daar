@@ -1,3 +1,4 @@
+import './first-prices.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { project } from '../server/domain.ts'
