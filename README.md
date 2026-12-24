@@ -19,6 +19,8 @@ Open the local URL printed by the development server. The production build is in
 
 This portfolio demo runs in the browser. Use sample data only.
 
+The room planner opens as a 3D room on hardware WebGL and as a 2D plan elsewhere. Both edit the same plan. `node qa/room3d-browser.mjs` checks dragging, touch scrolling, undo and the fallbacks against the production build (needs Chrome).
+
 [Asset credits and licensing](ASSETS.md)
 ## DAAR domain and optional workspace backup
 

@@ -150,11 +150,11 @@ try {
     await btn('إلغاء التعديلات')
     assert.equal(await p.locator('button.line').count(), 2)
     if (width === 1440) {
-      await btn('3D')
+      await btn('الغرفة 3D')
       await p.waitForSelector('canvas')
       await p.waitForTimeout(500)
       await snap('model')
-      await btn('2D')
+      await btn('المخطط 2D')
     }
     await click('main .primary')
     await check()
@@ -168,6 +168,7 @@ try {
     await check()
     await click('main a[href="/seller"]')
     await check()
+    await p.waitForFunction(() => document.querySelectorAll('.shipment').length === 1)
     assert.equal(await p.locator('.shipment').count(), 1)
     await click('.shipment button')
     await click('.shipment button')
@@ -247,12 +248,14 @@ try {
     }
     await go('/')
     await btn('Design this room')
+    await p.waitForSelector('button.line')
     await check()
     assert.equal(await p.locator('button.line').count(), 3)
     await btn('Undo')
     assert.equal(await p.locator('button.line').count(), 2)
     await go('/')
     await btn('Design this room')
+    await p.waitForSelector('button.line')
     await p.locator('[name=budget]').fill('500')
     await p.getByText('Over budget', { exact: false }).first().waitFor()
     await btn('Save as')
@@ -272,7 +275,7 @@ try {
     await p.locator('.design button:first-child').last().click()
     assert.equal(await p.locator('button.line').count(), 3)
     await p.locator('button.line').nth(1).click()
-    await btn('3D')
+    await btn('3D room')
     await p.waitForSelector('canvas[data-view]', { timeout: 15000 })
     const view = () => p.locator('canvas').getAttribute('data-view')
     const before = await view()
@@ -288,13 +291,13 @@ try {
     await snap('roomModel' + width)
     const canvas = p.locator('canvas')
     const rect = await canvas.boundingBox()
-    for (const x of [0.25, 0.29, 0.22, 0.32]) {
-      await canvas.click({ position: { x: rect.width * x, y: rect.height * 0.65 } })
+    for (const x of [0.37, 0.33, 0.41, 0.3]) {
+      await canvas.click({ position: { x: rect.width * x, y: rect.height * 0.58 } })
       if ((await p.locator('button.line').first().getAttribute('aria-pressed')) === 'true') break
     }
     await p.locator('button.line[aria-pressed=true]').first().waitFor()
     assert.equal(await p.locator('button.line').first().getAttribute('aria-pressed'), 'true')
-    await btn('2D')
+    await btn('2D plan')
     await go('/seller')
     await btn('Add product')
     await p.locator('[name=ar]').fill('مقعد اختبار')

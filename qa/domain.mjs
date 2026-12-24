@@ -1,6 +1,7 @@
 import './entry.test.mjs'
 import './packing.test.mjs'
 import './home.test.mjs'
+import './room3d.test.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, confirmOrder, quote, sum, empty, fit, overlap } from '../domain.ts'
