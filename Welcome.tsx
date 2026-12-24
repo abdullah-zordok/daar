@@ -201,7 +201,7 @@ export default function Welcome({ db, plan, en, T, N, link, nav, enter, tryIn }:
     signs.forEach((sign) => window.addEventListener(sign, sharpen, { passive: true, signal: once.signal }))
     return () => once.abort()
   }, [])
-  const [row, open] = useSeen<HTMLDivElement>(0.4)
+  const [row, open] = useSeen<HTMLDivElement>(0.25)
   const shot = (kind: string) => {
     const name = '/idea-' + kind + (en ? '-en' : '')
     return { src: name + '.webp', srcSet: name + '.avif 1600w', sizes: '62vw' }

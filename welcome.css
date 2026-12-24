@@ -335,35 +335,31 @@ main:has(> .welcome) {
   background: white;
 }
 
+/* All six doors are always in view: one row, then two rows of three, then three rows of two. */
 .welcome .w-doors {
-  padding: 104px 0 84px;
+  --cols: 6;
+  --gap: clamp(28px, 2.6vw, 40px);
+  --d: min(240px, (100vw - 2 * var(--pad) - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  padding: 104px 0 112px;
   overflow: clip;
+  text-align: center;
 }
 .w-doors h2 {
   padding-inline: var(--pad);
 }
 .w-row {
-  display: flex;
-  gap: clamp(44px, 5vw, 76px);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--pad);
-  padding: 52px var(--pad) 44px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--green) var(--pale);
-}
-.w-door {
-  flex: none;
-  width: clamp(200px, 20vw, 290px);
-  scroll-snap-align: start;
-  text-align: center;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--d));
+  justify-content: center;
+  gap: 48px var(--gap);
+  margin-top: 60px;
 }
 .w-way {
   display: block;
   position: relative;
   aspect-ratio: 30 / 43;
-  margin-bottom: 46px;
-  perspective: 1700px;
+  margin-bottom: calc(var(--d) * 0.17);
+  perspective: calc(var(--d) * 6);
   perspective-origin: 20% 45%;
 }
 .w-way img,
@@ -378,7 +374,7 @@ main:has(> .welcome) {
   transform: rotateY(66deg);
 }
 .w-open .w-door:is(:hover, :focus-visible) i {
-  transform: rotateY(98deg);
+  transform: rotateY(80deg);
   transition-delay: 0s;
   transition-duration: 0.6s;
 }
@@ -642,6 +638,11 @@ main:has(> .welcome) + footer {
   }
 }
 
+@media (max-width: 1100px) {
+  .welcome .w-doors {
+    --cols: 3;
+  }
+}
 @media (max-width: 900px) {
   .w-hero,
   [dir='ltr'] .w-hero {
@@ -725,11 +726,11 @@ main:has(> .welcome) + footer {
     font-size: 25px;
   }
   .welcome .w-doors {
-    padding: 76px 0 48px;
+    padding: 76px 0 72px;
   }
-  .w-door {
-    width: 58vw;
-    max-width: 260px;
+  .w-row {
+    gap: 34px var(--gap);
+    margin-top: 44px;
   }
   .welcome .w-makers {
     grid-template-columns: 1fr;
@@ -738,6 +739,11 @@ main:has(> .welcome) + footer {
   .w-makers ul {
     gap: 22px;
     margin-top: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .welcome .w-doors {
+    --cols: 2;
   }
 }
 /* On a phone the walk ends by turning from the armchair to the lamp and the sideboard. */

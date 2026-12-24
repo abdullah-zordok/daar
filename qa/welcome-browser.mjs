@@ -102,6 +102,12 @@ try {
       await at('.w-doors')
       await p.waitForSelector('.w-open')
       assert.equal(await p.locator('.w-door').count(), 6)
+      // Every door is on screen without scrolling sideways, and the group sits in the middle.
+      const doors = await p.locator('.w-door').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON())),
+        [left, right] = [Math.min(...doors.map((d) => d.left)), Math.max(...doors.map((d) => d.right))],
+        page = await p.evaluate(() => document.documentElement.clientWidth)
+      assert.ok(left >= 0 && right <= page, tag + ' a door is cut off')
+      assert.ok(Math.abs(left - (page - right)) < 2, tag + ' the doors are off centre')
       await p.locator('.w-door').nth(1).click()
       await p.waitForURL('**/rooms/1')
       await p.waitForSelector('.scene > img[data-ready]')
