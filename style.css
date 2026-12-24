@@ -877,13 +877,6 @@ summary {
   gap: 6px;
   font-size: 14px;
 }
-.switch {
-  background: var(--green);
-  color: #fff;
-  gap: 6px;
-  min-width: 78px;
-  justify-content: center;
-}
 .drawing .board {
   max-height: 49vh;
   display: block;
@@ -1139,10 +1132,6 @@ dialog:has(.saveForm) {
   }
   .measure input[type='color'] {
     width: 51px !important;
-  }
-  .measure .switch {
-    min-width: auto;
-    padding-inline: 10px;
   }
   .drawing .actions button {
     font-size: 14px;

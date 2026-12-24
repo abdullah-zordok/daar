@@ -1,0 +1,111 @@
+.viewSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-top: 12px;
+  background: var(--pale);
+  border-radius: 10px;
+}
+.drawing .viewSwitch button {
+  justify-content: center;
+  gap: 8px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+}
+.drawing .viewSwitch button[aria-pressed='true'] {
+  background: var(--green);
+  color: #fff;
+}
+
+.workspace .budget .textlink + .textlink {
+  margin-inline-start: 18px;
+}
+
+.board .piece,
+.board .piece * {
+  touch-action: none;
+}
+.board .piece {
+  cursor: grab;
+}
+.board.dragging,
+.board.dragging .piece {
+  cursor: grabbing;
+}
+.board:focus-visible,
+.viewport canvas:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+.wallContact {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 7;
+  pointer-events: none;
+}
+
+.viewport {
+  background: linear-gradient(#eef1ef, #dfe4e0);
+}
+.viewport canvas {
+  height: clamp(360px, 58vh, 620px);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.viewport.ready canvas {
+  opacity: 1;
+}
+.viewport canvas:focus-visible {
+  outline-offset: -3px;
+}
+.viewport .camera {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 12px;
+  margin: 0 auto;
+  border: 0;
+  box-shadow: 0 1px 8px #17211d2e;
+}
+.viewport.loading {
+  display: grid;
+  place-items: center;
+  height: clamp(360px, 58vh, 620px);
+  color: #40574c;
+}
+.roomLabels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.roomLabel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 9px;
+  border-radius: 6px;
+  background: #fffffff0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px #17211d26;
+}
+.roomLabel.clearance {
+  background: var(--green);
+  color: #fff;
+}
+@media (max-width: 600px) {
+  .viewport canvas,
+  .viewport.loading {
+    height: 380px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewport canvas {
+    transition: none;
+  }
+}

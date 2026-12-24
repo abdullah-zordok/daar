@@ -54,9 +54,9 @@ import {
 import {
   rooms,
   composeRoom,
+  model,
   saveDesign,
   published,
-  model,
   shops,
   materials,
   pins,
@@ -84,8 +84,11 @@ import '@fontsource/noto-naskh-arabic/700.css'
 import './style.css'
 import './furnish.css'
 import './readability.css'
+import './room3d.css'
 import { validOpenings, obstructions, blocksDoor } from './domain'
 import { productImage } from './productImage'
+import { movePiece } from './drag'
+import { rememberView, startsIn3d } from './viewMode'
 
 // Resolve only the direct link alongside local storage. Other screens stay lazy.
 const [, rootPage, subpage] = location.pathname.split('/')
@@ -114,7 +117,16 @@ const Packing = screen('home-plan/packing', () => import('./PackingView').then(m
 const Studio = screen('studio', () => import('./StudioKit').then(m => m.StudioKit))
 const EntryCheck = screen('entry-check', () => import('./EntryCheckView').then(m => m.EntryCheck))
 const HomePlan = screen('home-plan', () => import('./HouseView').then(m => m.default))
-const Preview = lazy(() => import('./Preview'))
+// A failed download reports back so the planner can return to the 2D plan.
+const fetchPreview = () => import('./Preview')
+const Preview = lazy(() =>
+  fetchPreview().catch(() => ({
+    default: ({ fallback }: { fallback: () => void }) => {
+      useEffect(fallback, [])
+      return null
+    },
+  })) as ReturnType<typeof fetchPreview>,
+)
 let s: State,
   broken = false
 function Photo({ src, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) {
@@ -250,8 +262,14 @@ function App() {
     [opening, selectOpening] = useState(-1),
     [undo, historyList] = useState<{ plan: Plan; idx: number; opening: number }[]>([]),
     [idx, pick] = useState(0),
-    [three, mode] = useState(false),
+    [view, setView] = useState<'2d' | '3d' | null>(null),
     [description, describe] = useState('')
+  // Decided on the first visit to the planner, then whatever the shopper picks.
+  const three = path.startsWith('/studio') && (view ? view === '3d' : startsIn3d())
+  function mode(on: boolean, remember = true) {
+    setView(on ? '3d' : '2d')
+    if (remember) rememberView(on)
+  }
   const scene = useRef<HTMLDivElement>(null),
     timer = useRef<number>(0)
   const en = s.en,
@@ -417,6 +435,12 @@ function App() {
     select(null)
     notify(v.name[L] + ' · ' + added)
   }
+  // Fetch the 3D room quietly once there is something to show in it.
+  useEffect(() => {
+    if (!plan.items.length || page === 'studio' || !startsIn3d()) return
+    const wait = window.setTimeout(() => void fetchPreview().catch(() => {}), 1200)
+    return () => clearTimeout(wait)
+  }, [!plan.items.length, page])
   const inPlan = (v: Item) => plan.items.some((t) => t.id === v.id)
   const planBtn = (v: Item) =>
     inPlan(v) ? (
@@ -635,7 +659,6 @@ function App() {
               disabled={!list.length}
               onClick={() => {
                 change({ ...composeRoom(s, r), budget: plan.budget }, 0)
-                mode(false)
                 nav('/studio')
               }}
             >
@@ -701,15 +724,15 @@ function App() {
   }
 
   function planner({
-    suggest, opposite, ShiftPanel, Dimension, GapGauge, gaps,
-    OpeningLayer, OpeningTools, OpeningEdit, Clearance, openingLabel, Swap,
+    suggest, opposite, ShiftPanel, Dimension, GapGauge, gaps, PlanBoard,
+    OpeningTools, OpeningEdit, Clearance, openingLabel, Swap,
   }: StudioTools) {
     const t = plan.items[idx],
       selected = t && db[t.id],
       items = plan.items.map((t) => db[t.id])
     const cost = items.reduce((a, v) => a + v.price, 0),
       balance = Number(plan.budget) - cost
-    const active = !three && plan.openings?.[opening] ? opening : -1
+    const active = plan.openings?.[opening] ? opening : -1
     const gaugeVisible = !three && active < 0 && !!selected
     const readings = gaugeVisible && measuring ? gaps(plan, idx, db) : null
     const result = readings ? suggest(plan, idx, side, +target, db) : null
@@ -729,11 +752,25 @@ function App() {
       commit(T('حُفظ المخطط', 'Plan saved'))
     }
     function move(x: number, z: number, a = t.a) {
+      if (a === t.a) {
+        const next = movePiece(plan, idx, x, z, db, 0)
+        if (next !== plan) change(next)
+        return
+      }
       change({
         ...plan,
         items: plan.items.map((q) => (q === t ? { ...q, x: Math.round(x), z: Math.round(z), a } : q)),
       })
     }
+    const nudge = (dx: number, dz: number) => {
+      if (t && active < 0) move(t.x + dx, t.z + dz)
+    }
+    const choice = (on: boolean) => (
+      <button aria-pressed={three === on} onClick={() => mode(on)}>
+        {on ? <Box /> : <LayoutGrid />}
+        {on ? T('الغرفة 3D', '3D room') : T('المخطط 2D', '2D plan')}
+      </button>
+    )
     function share() {
       const desc = [
         studio + ' ' + plan.w + ' × ' + plan.d + ' ' + cm,
@@ -771,11 +808,11 @@ function App() {
         </div>
         <div className="split top workspace">
           <div className={'drawing' + (plan.openings?.length ? ' withOpenings' : '')}>
+            <div className="viewSwitch" role="group" aria-label={T('طريقة العرض', 'View')}>
+              {choice(false)}
+              {choice(true)}
+            </div>
             <div className="actions measure">
-              <button className="switch" onClick={() => mode(!three)}>
-                {three ? <LayoutGrid /> : <Box />}
-                {three ? '2D' : '3D'}
-              </button>
               {(['w', 'd'] as const).map((k) => (
                 <label key={k}>
                   {k === 'w' ? T('العرض', 'Width') : T('العمق', 'Depth')} ({cm})
@@ -802,84 +839,46 @@ function App() {
                 />
               </label>
             </div>
-            {!three && <OpeningTools {...tools} />}
+            <OpeningTools {...tools} />
             {three ? (
-              <Suspense fallback={<p>…</p>}>
+              <Suspense
+                fallback={<div className="viewport loading">{T('نجهّز غرفتك', 'Preparing your room')}</div>}
+              >
                 <Preview
                   en={en}
                   index={idx}
-                  pick={pick}
+                  pick={(i) => {
+                    selectOpening(-1)
+                    pick(i)
+                  }}
+                  drop={change}
+                  nudge={nudge}
                   plan={plan}
                   db={db}
                   fallback={() => {
-                    mode(false)
+                    mode(false, false)
                     notify(T('تعذّر عرض المجسم', '3D unavailable'))
                   }}
                 />
               </Suspense>
             ) : (
-              <svg
-                className="board"
-                viewBox={'0 0 ' + plan.w + ' ' + plan.d}
-                style={
-                  {
-                    '--ratio': plan.w / plan.d,
-                    background: plan.floor,
-                    maxWidth: 'calc(46vh * ' + plan.w / plan.d + ')',
-                  } as React.CSSProperties
-                }
-                onClick={(e) => {
-                  if (!t || active !== -1) return
-                  const svg = e.currentTarget,
-                    pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse()),
-                    b = box(t, db)
-                  move(pt.x - b.w / 2, pt.y - b.d / 2)
+              <PlanBoard
+                plan={plan}
+                shown={shift?.next}
+                db={db}
+                index={idx}
+                active={active}
+                en={en}
+                pick={pick}
+                selectOpening={selectOpening}
+                grab={() => setPreviewShift(null)}
+                place={(i, x, z) => {
+                  const next = movePiece(plan, i, x, z, db)
+                  if (next !== plan) change(next, i)
                 }}
+                nudge={nudge}
+                drop={change}
               >
-                <defs>
-                  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <path d="M20 0H0V20" stroke="#17211d44" fill="none" />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#grid)" />
-                {(shift?.next ?? plan).items.map((q, i) => {
-                  const b = box(q, db),
-                    v = db[q.id],
-                    round = [1, 4, 5, 8, 11, 13, 14, 15, 17].includes(model(v))
-                  return (
-                    <g
-                      key={i}
-                      transform={'translate(' + (q.x + b.w / 2) + ' ' + (q.z + b.d / 2) + ')'}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        selectOpening(-1)
-                        pick(i)
-                      }}
-                    >
-                      <g transform={'rotate(' + q.a + ') translate(' + -v.w / 2 + ' ' + -v.d / 2 + ')'}>
-                        <rect
-                          width={v.w}
-                          height={v.d}
-                          rx={round ? 100 : 6}
-                          fill={v.color}
-                          stroke={hits.some((h) => h.item === i) ? '#b63820' : i === idx ? '#fff' : '#17211d'}
-                          strokeWidth={hits.some((h) => h.item === i) ? 5 : i === idx ? 3 : 1}
-                        />
-                        {[0, 3, 7, 10, 16].includes(model(v)) && (
-                          <path
-                            d={'M9 ' + (v.d - 8) + 'V12H' + (v.w - 9) + 'V' + (v.d - 8)}
-                            stroke="#ffffff55"
-                            strokeWidth={12}
-                            fill="none"
-                          />
-                        )}
-                      </g>
-                      <text fill="white" textAnchor="middle" y="5" fontSize="14">
-                        {N(i + 1)}
-                      </text>
-                    </g>
-                  )
-                })}
                 {shift && (
                   <g className="gapMarker" pointerEvents="none" aria-hidden="true">
                     <rect
@@ -909,8 +908,7 @@ function App() {
                 {readings && (
                   <Dimension span={span} g={(shift?.after ?? readings)[side]} plan={plan} en={en} />
                 )}
-                <OpeningLayer plan={plan} db={db} active={active} select={selectOpening} />
-              </svg>
+              </PlanBoard>
             )}
             {gaugeVisible && (
               <GapGauge
@@ -956,16 +954,16 @@ function App() {
             <small className="boardHint">
               {three
                 ? T(
-                    'اسحب لتدوير المشهد، واضغط على المجسّم لتحديده. الأشكال تقريبية.',
-                    'Drag to orbit. Tap a model to select it. Shapes are approximate.',
+                    'اسحب القطعة لتحريكها، واسحب الأرضية لتدوير المشهد. المقاسات مطابقة، والأشكال تقريبية، وارتفاع الجدار المعروض ٢٧٠ سم.',
+                    'Drag a piece to move it, or the floor to orbit. Sizes match, shapes are approximate, and walls are drawn 270 cm high.',
                   )
                 : T(
                     active >= 0
                       ? 'قياسات تقريبية · كل مربع ٢٠ سم. عدّل الفتحة بالأزرار.'
-                      : 'قياسات تقريبية · كل مربع ٢٠ سم. حدّد قطعة ثم اضغط موضعها أو استخدم الأسهم.',
+                      : 'قياسات تقريبية · كل مربع ٢٠ سم. اسحب القطعة، أو حدّدها ثم اضغط موضعها أو استخدم الأسهم.',
                     active >= 0
                       ? 'Approximate · 20 cm grid. Use buttons to edit openings.'
-                      : 'Approximate · 20 cm grid. Select a piece, then tap or use arrows.',
+                      : 'Approximate · 20 cm grid. Drag a piece, or select it and then tap or use arrows.',
                   )}
             </small>
             {overlap(plan, db) && (
